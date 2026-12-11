@@ -26,8 +26,9 @@ class PhotoSession extends Model
         return $this->hasMany(Photo::class)->where('is_active', true)->orderBy('slot_index');
     }
 
+    /** Jumlah jepretan per sesi = setting max_takes (minimal sebanyak slot frame). */
     public function totalTakes(): int
     {
-        return min($this->frame->slotCount(), $this->max_takes);
+        return max($this->frame->slotCount(), $this->max_takes);
     }
 }

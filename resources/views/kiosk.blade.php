@@ -118,17 +118,65 @@
     </div>
   </section>
 
-  <!-- ============ REVIEW ============ -->
+  <!-- ============ EDIT ============ -->
   <section x-show="screen==='review'" x-cloak class="flex-1 panel p-8 flex flex-col min-h-0">
     <header class="flex items-center justify-between">
-      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">REVIEW & EDIT</h2>
+      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">ATUR FOTO DI FRAME</h2>
       <span class="bg-lime border-[3px] border-maroon-950 rounded-full px-5 py-2 font-bold">Sisa retake: <span x-text="state.retake_left"></span>/<span x-text="settings.max_retakes"></span></span>
     </header>
-    <div class="mt-6 flex-1 min-h-0 grid grid-cols-[1fr_380px] gap-8">
-      <div class="grid place-items-center min-h-0 bg-cream rounded-3xl border-[3px] border-maroon-950 p-4">
-        <canvas x-ref="preview" width="1200" height="1800" class="max-h-full max-w-full h-[62vh] w-auto rounded-xl shadow-pop"></canvas>
+    <div class="mt-6 flex-1 min-h-0 grid grid-cols-[1fr_auto_400px] gap-8">
+      <!-- strip 8 foto -->
+      <div class="flex flex-col min-h-0">
+        <div class="font-black tracking-widest text-sm">FOTO KAMU (<span x-text="shots.length"></span>)</div>
+        <p class="text-sm opacity-60">Ketuk foto untuk memasukkan ke slot <b x-text="'#'+(sel+1)"></b></p>
+        <div class="mt-3 grid grid-cols-2 gap-3 overflow-y-auto pr-2 content-start">
+          <template x-for="(p,i) in shots" :key="i">
+            <div class="relative">
+              <button class="block w-full aspect-[4/3] rounded-xl border-[3px] overflow-hidden"
+                      :class="layout[sel]?.shot===i ? 'border-lime ring-4 ring-lime' : 'border-maroon-950'" @click="assign(i)">
+                <img :src="p" class="w-full h-full object-cover">
+              </button>
+              <span class="absolute top-1 left-1 bg-maroon-950 text-cream text-xs font-bold rounded-full px-2" x-text="i+1"></span>
+              <template x-for="si in usedIn(i)"><span class="absolute bottom-1 left-1 bg-lime border-2 border-maroon-950 text-xs font-black rounded-full px-2 mr-1" x-text="'slot '+(si+1)"></span></template>
+              <button class="absolute top-1 right-1 bg-cream border-2 border-maroon-950 rounded-full w-8 h-8 font-black text-sm" title="Ulangi foto ini"
+                      :disabled="state.retake_left<=0 || busy" :class="state.retake_left<=0 ? 'opacity-30' : ''" @click.stop="retake(i)">↻</button>
+            </div>
+          </template>
+        </div>
       </div>
+      <!-- canvas -->
+      <div class="grid place-items-center min-h-0 bg-cream rounded-3xl border-[3px] border-maroon-950 p-4">
+        <canvas x-ref="preview" width="1200" height="1800" class="h-[64vh] w-auto rounded-xl shadow-pop touch-none cursor-grab"
+                @pointerdown="dragStart($event)" @pointermove="dragMove($event)" @pointerup="drag=null" @pointerleave="drag=null"
+                @wheel.prevent="setZoom(layout[sel].zoom - $event.deltaY/800)"></canvas>
+      </div>
+      <!-- kontrol -->
       <aside class="flex flex-col gap-5 min-h-0">
+        <div>
+          <div class="font-black tracking-widest text-sm">SLOT FOTO</div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <template x-for="(l,i) in layout" :key="i">
+              <button class="btn !shadow-popsm w-12 h-12 !p-0" :class="sel===i?'bg-maroon-950 text-cream':'bg-white'" @click="sel=i; compose()" x-text="i+1"></button>
+            </template>
+          </div>
+        </div>
+        <div class="rounded-3xl bg-cream border-[3px] border-maroon-950 p-5">
+          <div class="flex justify-between font-black text-sm tracking-widest"><span>ZOOM</span><span x-text="Math.round((layout[sel]?.zoom||1)*100)+'%'"></span></div>
+          <div class="mt-3 flex items-center gap-3">
+            <button class="btn bg-white w-11 h-11 !p-0 text-xl" @click="setZoom(layout[sel].zoom-0.1)">−</button>
+            <input type="range" min="1" max="3" step="0.01" class="flex-1 accent-maroon-800" :value="layout[sel]?.zoom" @input="setZoom(+$event.target.value)">
+            <button class="btn bg-white w-11 h-11 !p-0 text-xl" @click="setZoom(layout[sel].zoom+0.1)">+</button>
+          </div>
+          <div class="mt-5 font-black text-sm tracking-widest">GESER</div>
+          <p class="text-xs opacity-60">Seret foto di preview, atau pakai tombol</p>
+          <div class="mt-3 grid grid-cols-3 gap-2 w-40 mx-auto">
+            <span></span><button class="btn bg-white h-11 !p-0" @click="nudge(0,-1)">↑</button><span></span>
+            <button class="btn bg-white h-11 !p-0" @click="nudge(-1,0)">←</button>
+            <button class="btn bg-white h-11 !p-0 text-xs" @click="resetSlot()">Reset</button>
+            <button class="btn bg-white h-11 !p-0" @click="nudge(1,0)">→</button>
+            <span></span><button class="btn bg-white h-11 !p-0" @click="nudge(0,1)">↓</button><span></span>
+          </div>
+        </div>
         <div>
           <div class="font-black tracking-widest text-sm">EFEK FOTO</div>
           <div class="mt-3 grid grid-cols-3 gap-3">
@@ -136,18 +184,6 @@
               <button class="btn !shadow-popsm py-2" :class="fx===f.id?'bg-maroon-950 text-cream':'bg-white'" @click="fx=f.id; compose()" x-text="f.label"></button>
             </template>
           </div>
-        </div>
-        <div class="min-h-0 flex flex-col">
-          <div class="font-black tracking-widest text-sm">ULANGI FOTO <span class="font-medium normal-case tracking-normal opacity-60">(ketuk foto)</span></div>
-          <div class="mt-3 grid grid-cols-3 gap-3 overflow-y-auto">
-            <template x-for="(p,i) in shots" :key="i">
-              <button class="relative aspect-[4/3] rounded-xl border-[3px] border-maroon-950 overflow-hidden group" :disabled="state.retake_left<=0 || busy" @click="retake(i)">
-                <img :src="p" class="w-full h-full object-cover">
-                <span class="absolute inset-0 bg-maroon-950/70 text-cream font-bold opacity-0 group-hover:opacity-100 grid place-items-center">↻ Ulangi</span>
-              </button>
-            </template>
-          </div>
-          <p x-show="state.retake_left<=0" class="mt-2 text-sm font-semibold text-maroon-700">Jatah retake sudah habis.</p>
         </div>
         <div class="mt-auto">
           <p x-show="error" class="mb-3 text-sm font-semibold text-maroon-700" x-text="error"></p>
@@ -190,7 +226,7 @@ function booth() {
     frames: @json($frames), settings: @json($settings),
     screen: 'start', filter: 'all', frame: null, state: {}, shots: [], current: 0,
     phase: 'idle', count: 0, flash: false, busy: false, error: '', camError: '',
-    fx: 'normal', finalUrl: '', expiresAt: '', idleLeft: 0, idleTimer: null, stream: null,
+    fx: 'normal', finalUrl: '', expiresAt: '', layout: [], sel: 0, drag: null, imgCache: {}, raf: 0, idleLeft: 0, idleTimer: null, stream: null,
     filters: [{id:'normal',label:'Normal',css:'none'},{id:'bw',label:'B&W',css:'grayscale(1) contrast(1.1)'},{id:'warm',label:'Warm',css:'sepia(.35) saturate(1.3)'}],
     csrf: document.querySelector('meta[name=csrf-token]').content,
 
@@ -203,7 +239,7 @@ function booth() {
       if (this.screen === 'start' || this.phase !== 'idle' || this.busy) return;
       if (--this.idleLeft <= 0) this.reset();
     },
-    takeCount(f) { return Math.min(f.count, this.settings.max_takes); },
+    takeCount(f) { return Math.max(f.count, this.settings.max_takes); },
     filled() { return this.shots.filter(Boolean).length; },
     filterCss() { return 'filter:' + this.filters.find(f => f.id === this.fx).css; },
 
@@ -250,11 +286,10 @@ function booth() {
       this.beep(1400, .25); this.flash = true; await this.sleep(140); this.flash = false;
     },
 
-    capture(slot) {
-      const v = this.$refs.video, s = this.frame.slots[slot], ratio = s.w / s.h;
-      const vw = v.videoWidth || 1280, vh = v.videoHeight || 720;
+    capture() {
+      const v = this.$refs.video, vw = v.videoWidth || 1280, vh = v.videoHeight || 720, ratio = 4 / 3;
       let sw = vw, sh = vw / ratio; if (sh > vh) { sh = vh; sw = vh * ratio; }
-      const c = document.createElement('canvas'); c.width = Math.round(s.w * 1.5); c.height = Math.round(s.h * 1.5);
+      const c = document.createElement('canvas'); c.width = 1440; c.height = 1080;
       const x = c.getContext('2d'); x.translate(c.width, 0); x.scale(-1, 1);
       x.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height);
       return c.toDataURL('image/jpeg', .92);
@@ -272,12 +307,13 @@ function booth() {
           if (this.shots[i]) continue;
           this.current = i;
           await this.countdown();
-          const img = this.capture(i);
+          const img = this.capture();
           this.shots[i] = img; this.phase = 'saving';
           await this.upload(i, img);
           await this.sleep(700);
         }
         this.phase = 'idle'; this.screen = 'review';
+        this.layout = this.frame.slots.map((_, i) => ({ shot: i, zoom: 1, ox: 0, oy: 0 })); this.sel = 0;
         this.$nextTick(() => this.compose());
       } catch (e) { this.phase = 'idle'; alert(e.message); }
     },
@@ -287,7 +323,7 @@ function booth() {
       this.error = ''; this.current = i; this.screen = 'shoot';
       try {
         await this.countdown();
-        const img = this.capture(i);
+        const img = this.capture();
         await this.upload(i, img);
         this.shots[i] = img;
       } catch (e) { this.error = e.message; }
@@ -295,25 +331,68 @@ function booth() {
       this.$nextTick(() => this.compose());
     },
 
-    loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); },
+    loadImg(src) {
+      return this.imgCache[src] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    },
 
-    async compose() {
+    // posisi gambar di dalam slot (cover + zoom + geser), dibatasi supaya slot tidak pernah kosong
+    place(s, img, l) {
+      const sc = Math.max(s.w / img.width, s.h / img.height) * l.zoom, w = img.width * sc, h = img.height * sc;
+      const mx = (w - s.w) / 2, my = (h - s.h) / 2;
+      l.ox = Math.max(-mx, Math.min(mx, l.ox)); l.oy = Math.max(-my, Math.min(my, l.oy));
+      return { w, h, x: -w / 2 + l.ox, y: -h / 2 + l.oy };
+    },
+
+    async compose(final = false) {
       const c = this.$refs.preview, x = c.getContext('2d');
-      x.clearRect(0, 0, 1200, 1800); x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 1800);
       const css = this.filters.find(f => f.id === this.fx).css;
-      for (let i = 0; i < this.shots.length; i++) {
-        const s = this.frame.slots[i], img = await this.loadImg(this.shots[i]);
+      const fr = await this.loadImg(this.frame.image);
+      const imgs = await Promise.all(this.layout.map(l => this.loadImg(this.shots[l.shot])));
+      x.clearRect(0, 0, 1200, 1800); x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 1800);
+      this.layout.forEach((l, i) => {
+        const s = this.frame.slots[i], img = imgs[i], p = this.place(s, img, l);
         x.save(); x.translate(s.x + s.w / 2, s.y + s.h / 2); x.rotate((s.r || 0) * Math.PI / 180);
-        x.filter = css; x.drawImage(img, -s.w / 2 - 2, -s.h / 2 - 2, s.w + 4, s.h + 4); x.restore();
+        x.beginPath(); x.rect(-s.w / 2 - 2, -s.h / 2 - 2, s.w + 4, s.h + 4); x.clip();
+        x.filter = css; x.drawImage(img, p.x, p.y, p.w, p.h); x.restore();
+      });
+      x.filter = 'none'; x.drawImage(fr, 0, 0, 1200, 1800);
+      if (!final) {
+        const s = this.frame.slots[this.sel];
+        x.save(); x.translate(s.x + s.w / 2, s.y + s.h / 2); x.rotate((s.r || 0) * Math.PI / 180);
+        x.setLineDash([18, 12]); x.lineWidth = 8; x.strokeStyle = '#d4f53c'; x.strokeRect(-s.w / 2, -s.h / 2, s.w, s.h);
+        x.fillStyle = '#d4f53c'; x.beginPath(); x.arc(-s.w / 2 + 34, -s.h / 2 + 34, 26, 0, 7); x.fill();
+        x.fillStyle = '#380404'; x.font = '900 30px Poppins'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(this.sel + 1, -s.w / 2 + 34, -s.h / 2 + 35);
+        x.restore();
       }
-      x.filter = 'none';
-      x.drawImage(await this.loadImg(this.frame.image), 0, 0, 1200, 1800);
+    },
+    redraw() { cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.compose()); },
+
+    usedIn(shot) { return this.layout.map((l, i) => l.shot === shot ? i : -1).filter(i => i >= 0); },
+    assign(shot) { Object.assign(this.layout[this.sel], { shot, zoom: 1, ox: 0, oy: 0 }); this.redraw(); },
+    setZoom(z) { this.layout[this.sel].zoom = Math.max(1, Math.min(3, z)); this.redraw(); },
+    nudge(dx, dy) { const l = this.layout[this.sel]; l.ox += dx * 25; l.oy += dy * 25; this.redraw(); },
+    resetSlot() { Object.assign(this.layout[this.sel], { zoom: 1, ox: 0, oy: 0 }); this.redraw(); },
+
+    canvasPoint(e) {
+      const r = this.$refs.preview.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * 1200 / r.width, y: (e.clientY - r.top) * 1800 / r.height };
+    },
+    dragStart(e) {
+      const p = this.canvasPoint(e);
+      const hit = this.frame.slots.findIndex(s => p.x >= s.x && p.x <= s.x + s.w && p.y >= s.y && p.y <= s.y + s.h);
+      if (hit >= 0 && hit !== this.sel) { this.sel = hit; this.redraw(); }
+      if (hit >= 0) { this.drag = p; e.target.setPointerCapture(e.pointerId); }
+    },
+    dragMove(e) {
+      if (!this.drag) return;
+      const p = this.canvasPoint(e), l = this.layout[this.sel];
+      l.ox += p.x - this.drag.x; l.oy += p.y - this.drag.y; this.drag = p; this.redraw();
     },
 
     async finish() {
       this.busy = true; this.error = '';
       try {
-        await this.compose();
+        await this.compose(true);
         const blob = await new Promise(r => this.$refs.preview.toBlob(r, 'image/jpeg', .93));
         const fd = new FormData(); fd.append('final', blob, 'final.jpg');
         const res = await this.api(`/kiosk/sessions/${this.state.token}/finish`, fd);
@@ -331,7 +410,7 @@ function booth() {
 
     reset() {
       this.screen = 'start'; this.frame = null; this.shots = []; this.state = {}; this.fx = 'normal';
-      this.phase = 'idle'; this.error = ''; this.finalUrl = '';
+      this.phase = 'idle'; this.error = ''; this.finalUrl = ''; this.layout = []; this.sel = 0; this.imgCache = {};
     },
   };
 }

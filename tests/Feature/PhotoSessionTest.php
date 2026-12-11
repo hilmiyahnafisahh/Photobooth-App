@@ -42,23 +42,24 @@ class PhotoSessionTest extends TestCase
     public function test_session_uses_default_countdown_of_10_seconds(): void
     {
         $res = $this->actingAs($this->op)->postJson('/kiosk/sessions', ['frame_id' => $this->frame->id]);
-        $res->assertOk()->assertJson(['countdown_seconds' => 10, 'total_takes' => 4, 'retake_left' => 4]);
+        $res->assertOk()->assertJson(['countdown_seconds' => 10, 'total_takes' => 8, 'retake_left' => 3]);
     }
 
     public function test_takes_are_capped_by_setting(): void
     {
-        Setting::updateOrCreate(['key' => 'max_takes'], ['value' => 2]);
+        Setting::updateOrCreate(['key' => 'max_takes'], ['value' => 5]);
         $t = $this->start();
-        $this->take($t, 0)->assertOk();
-        $this->take($t, 1)->assertOk();
-        $this->take($t, 2)->assertStatus(422);
+        foreach (range(0, 4) as $i) {
+            $this->take($t, $i)->assertOk();
+        }
+        $this->take($t, 5)->assertStatus(422);
     }
 
-    public function test_retake_limited_to_four(): void
+    public function test_retake_limited_to_three(): void
     {
         $t = $this->start();
         $this->take($t, 0)->assertOk();
-        foreach (range(1, 4) as $i) {
+        foreach (range(1, 3) as $i) {
             $this->take($t, 0)->assertOk()->assertJson(['retake_used' => $i]);
         }
         $this->take($t, 0)->assertStatus(422)->assertJsonValidationErrors('retake');
@@ -70,7 +71,7 @@ class PhotoSessionTest extends TestCase
         $final = fn () => ['final' => UploadedFile::fake()->image('f.jpg', 1200, 1800)];
         $this->take($t, 0);
         $this->postJson("/kiosk/sessions/$t/finish", $final())->assertStatus(422);
-        foreach ([1, 2, 3] as $s) {
+        foreach (range(1, 7) as $s) {
             $this->take($t, $s);
         }
         $this->postJson("/kiosk/sessions/$t/finish", $final())->assertOk();
@@ -107,7 +108,7 @@ class PhotoSessionTest extends TestCase
         $tokens = [];
         foreach ([1, 2] as $_) {
             $t = $this->start();
-            foreach (range(0, 3) as $s) {
+            foreach (range(0, 7) as $s) {
                 $this->take($t, $s);
             }
             $res = $this->postJson("/kiosk/sessions/$t/finish", ['final' => UploadedFile::fake()->image('f.jpg', 1200, 1800)]);

@@ -14,8 +14,8 @@ class Setting extends Model
 
     public const DEFAULTS = [
         'countdown_seconds' => 10,
-        'max_takes' => 10,
-        'max_retakes' => 4,
+        'max_takes' => 8,
+        'max_retakes' => 3,
         'idle_timeout' => 60,
         'download_expiry_days' => 7,
     ];

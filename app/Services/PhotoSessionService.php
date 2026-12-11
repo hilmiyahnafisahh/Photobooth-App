@@ -33,7 +33,7 @@ class PhotoSessionService
         $this->ensureInProgress($session);
 
         if ($slot < 0 || $slot >= $session->totalTakes()) {
-            $this->fail('slot', 'Slot foto tidak valid untuk frame ini.');
+            $this->fail('slot', 'Nomor foto tidak valid.');
         }
 
         $existing = $session->photos()->where('slot_index', $slot)->first();
