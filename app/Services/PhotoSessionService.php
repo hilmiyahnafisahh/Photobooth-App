@@ -12,12 +12,13 @@ use Illuminate\Validation\ValidationException;
 
 class PhotoSessionService
 {
-    public function start(Frame $frame, ?int $operatorId): PhotoSession
+    public function start(Frame $frame, ?int $operatorId, string $visitorName): PhotoSession
     {
         $s = Setting::all_();
 
         return PhotoSession::create([
             'token' => Str::random(32),
+            'visitor_name' => $visitorName,
             'frame_id' => $frame->id,
             'operator_id' => $operatorId,
             'countdown_seconds' => $s['countdown_seconds'],
@@ -79,6 +80,7 @@ class PhotoSessionService
     {
         return [
             'token' => $s->token,
+            'visitor_name' => $s->visitor_name,
             'status' => $s->status,
             'take_count' => $s->take_count,
             'total_takes' => $s->totalTakes(),

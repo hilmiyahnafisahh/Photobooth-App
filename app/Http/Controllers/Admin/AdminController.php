@@ -91,7 +91,14 @@ class AdminController extends Controller
 
     public function gallery()
     {
-        return view('admin.gallery', ['sessions' => PhotoSession::with('frame')->where('status', 'completed')->latest()->paginate(24)]);
+        $q = request('q');
+
+        return view('admin.gallery', [
+            'q' => $q,
+            'sessions' => PhotoSession::with('frame')->where('status', 'completed')
+                ->when($q, fn ($w) => $w->where('visitor_name', 'like', "%{$q}%"))
+                ->latest()->paginate(24)->withQueryString(),
+        ]);
     }
 
     public function destroySession(PhotoSession $session)

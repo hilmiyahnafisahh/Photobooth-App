@@ -33,7 +33,7 @@
         <div class="text-8xl">📸</div>
         <h2 class="mt-4 text-3xl font-black">Siap berfoto?</h2>
         <p class="mt-2 font-medium opacity-70"><span x-text="settings.countdown_seconds"></span> detik per jepret · maks <span x-text="settings.max_takes"></span> take · <span x-text="settings.max_retakes"></span>x retake</p>
-        <button class="btn mt-8 bg-maroon-700 text-cream text-2xl px-12 py-5" @click="screen='frames'">Mulai Foto →</button>
+        <button class="btn mt-8 bg-maroon-700 text-cream text-2xl px-12 py-5" @click="screen='name'; $nextTick(() => $refs.name.focus())">Mulai Foto →</button>
       </div>
       <div class="grid grid-cols-3 gap-4 text-center font-bold">
         <template x-for="(t,i) in ['Pilih frame','Berpose!','Scan QR']">
@@ -43,11 +43,29 @@
     </div>
   </section>
 
+  <!-- ============ ISI NAMA ============ -->
+  <section x-show="screen==='name'" x-cloak class="flex-1 panel p-10 flex flex-col min-h-0">
+    <header class="flex items-center justify-between">
+      <button class="btn bg-white w-14 h-14 !p-0 text-2xl" @click="screen='start'">←</button>
+      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">KENALAN DULU, YUK!</h2>
+      <span class="w-14"></span>
+    </header>
+    <form class="flex-1 flex flex-col items-center justify-center text-center" @submit.prevent="submitName()">
+      <div class="-rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-5 py-1 font-script text-3xl shadow-popsm">Hai!</div>
+      <label for="visitor" class="mt-6 text-2xl font-black">Siapa namamu?</label>
+      <p class="mt-1 font-medium opacity-70">Nama akan tampil di halaman download fotomu (QR).</p>
+      <input id="visitor" x-ref="name" x-model="visitorName" maxlength="60" autocomplete="off" placeholder="contoh: Budi &amp; Teman-teman"
+             class="mt-6 w-full max-w-2xl text-center text-4xl font-black rounded-3xl border-[3px] border-maroon-950 bg-cream px-6 py-5 shadow-pop focus:outline-none focus:ring-4 focus:ring-lime">
+      <p x-show="nameError" class="mt-3 font-semibold text-maroon-700" x-text="nameError"></p>
+      <button class="btn mt-8 bg-maroon-700 text-cream text-2xl px-14 py-5" :disabled="visitorName.trim().length < 2">Lanjut →</button>
+    </form>
+  </section>
+
   <!-- ============ PILIH FRAME ============ -->
   <section x-show="screen==='frames'" x-cloak class="flex-1 panel p-8 flex flex-col min-h-0">
     <header class="flex items-center justify-between gap-6">
-      <button class="btn bg-white w-14 h-14 !p-0 text-2xl" @click="screen='start'">←</button>
-      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">PILIH FRAME</h2>
+      <button class="btn bg-white w-14 h-14 !p-0 text-2xl" @click="screen='name'">←</button>
+      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">PILIH FRAME <span class="text-maroon-950 text-2xl align-middle" x-text="'· ' + visitorName.trim()"></span></h2>
       <div class="flex gap-2">
         <template x-for="f in ['all',4,6,8]">
           <button class="btn !shadow-popsm px-5 py-2" :class="filter===f?'bg-maroon-950 text-cream':'bg-white'" @click="filter=f" x-text="f==='all'?'Semua':f+' foto'"></button>
@@ -229,6 +247,7 @@
     <div class="panel p-10 flex flex-col items-center justify-center text-center">
       <div class="-rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-6 py-1 font-script text-4xl shadow-popsm">Yaay!</div>
       <h2 class="mt-5 text-4xl font-black">SCAN QR CODE</h2>
+      <p class="font-bold text-xl text-maroon-700" x-text="'Hai, ' + visitorName + '!'"></p>
       <p class="mt-1 font-medium opacity-70">Scan pakai HP untuk download fotomu</p>
       <p class="mt-1 text-sm font-bold text-maroon-700">QR khusus sesi ini · berlaku sampai <span x-text="expiresAt"></span></p>
       <div class="relative mt-6 p-4 bg-white rounded-2xl border-[3px] border-maroon-950 shadow-pop"><div x-ref="qr"></div>
@@ -256,7 +275,7 @@ function booth() {
     frames: @json($frames), settings: @json($settings),
     screen: 'start', filter: 'all', frame: null, state: {}, shots: [], current: 0,
     phase: 'idle', count: 0, flash: false, busy: false, error: '', camError: '',
-    fx: 'normal', finalUrl: '', expiresAt: '', qrDummy: false, gifUrl: '', showGif: false, busyText: '', layout: [], sel: 0, drag: null, imgCache: {}, raf: 0, idleLeft: 0, idleTimer: null, stream: null,
+    visitorName: '', nameError: '', fx: 'normal', finalUrl: '', expiresAt: '', qrDummy: false, gifUrl: '', showGif: false, busyText: '', layout: [], sel: 0, drag: null, imgCache: {}, raf: 0, idleLeft: 0, idleTimer: null, stream: null,
     filters: [{id:'normal',label:'Normal',css:'none'},{id:'bw',label:'B&W',css:'grayscale(1) contrast(1.1)'},{id:'warm',label:'Warm',css:'sepia(.35) saturate(1.3)'}],
     csrf: document.querySelector('meta[name=csrf-token]').content,
 
@@ -283,11 +302,20 @@ function booth() {
     async startSession() {
       this.busy = true; this.error = '';
       try {
-        const fd = new FormData(); fd.append('frame_id', this.frame.id);
+        const fd = new FormData(); fd.append('frame_id', this.frame.id); fd.append('visitor_name', this.visitorName.trim());
         this.state = await this.api('{{ route('kiosk.start') }}', fd);
         this.shots = Array(this.state.total_takes).fill(null);
         this.current = 0; this.phase = 'idle'; this.screen = 'guide';
-      } catch (e) { alert(e.message); } finally { this.busy = false; }
+      } catch (e) {
+        if (/nama/i.test(e.message)) { this.nameError = e.message; this.screen = 'name'; } else alert(e.message);
+      } finally { this.busy = false; }
+    },
+
+    submitName() {
+      const n = this.visitorName.trim().replace(/\s+/g, ' ');
+      if (n.length < 2) { this.nameError = 'Nama minimal 2 huruf.'; return; }
+      if (!/^[\p{L}\p{N} .,'&-]+$/u.test(n)) { this.nameError = "Nama hanya boleh huruf, angka, spasi, dan tanda . , ' & -"; return; }
+      this.visitorName = n; this.nameError = ''; this.screen = 'frames';
     },
 
     guideSteps() {
@@ -501,7 +529,7 @@ function booth() {
     },
 
     reset() {
-      this.screen = 'start'; this.frame = null; this.shots = []; this.state = {}; this.fx = 'normal';
+      this.screen = 'start'; this.visitorName = ''; this.nameError = ''; this.frame = null; this.shots = []; this.state = {}; this.fx = 'normal';
       this.phase = 'idle'; this.error = ''; this.finalUrl = ''; this.layout = []; this.sel = 0; this.imgCache = {}; this.gifUrl = ''; this.showGif = false; for (const k in BURSTS) delete BURSTS[k];
     },
   };

@@ -25,10 +25,16 @@ class KioskController extends Controller
 
     public function start(Request $request)
     {
-        $data = $request->validate(['frame_id' => 'required|exists:frames,id']);
+        $data = $request->validate([
+            'frame_id' => 'required|exists:frames,id',
+            'visitor_name' => ['required', 'string', 'min:2', 'max:60', 'regex:/^[\pL\pN .,\'&-]+$/u'],
+        ], [
+            'visitor_name.required' => 'Nama wajib diisi.',
+            'visitor_name.regex' => 'Nama hanya boleh huruf, angka, spasi, dan tanda . , \' & -',
+        ]);
         $frame = Frame::where('is_active', true)->findOrFail($data['frame_id']);
 
-        return response()->json($this->svc->state($this->svc->start($frame, $request->user()?->id)));
+        return response()->json($this->svc->state($this->svc->start($frame, $request->user()?->id, trim(preg_replace('/\s+/', ' ', $data['visitor_name'])))));
     }
 
     public function take(Request $request, PhotoSession $session)

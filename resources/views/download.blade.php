@@ -8,7 +8,7 @@
   <div class="panel bg-cream p-6">
     @include('partials.logo')
     <div class="mt-5 -rotate-2 inline-block bg-lime border-[3px] border-maroon-950 rounded-xl px-4 font-script text-3xl shadow-popsm">Thank you!</div>
-    <h1 class="mt-3 text-3xl font-black leading-tight">Fotomu di <span class="text-maroon-700">Expo Capstone 2026</span></h1>
+    <h1 class="mt-3 text-3xl font-black leading-tight">@if ($session->visitor_name)Halo, <span class="text-maroon-700">{{ $session->visitor_name }}</span>!<br>@endif Fotomu di <span class="text-maroon-700">Expo Capstone 2026</span></h1>
     <img src="{{ asset('storage/'.$session->final_path) }}" class="mt-5 w-full rounded-xl border-[3px] border-maroon-950 shadow-pop">
     <a href="{{ route('download.file', $session) }}" class="btn w-full mt-6 bg-maroon-700 text-cream text-lg py-4">⬇ Download Foto</a>
     @if ($session->gif_path)
