@@ -17,6 +17,11 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::get('/p/{session}/file', [DownloadController::class, 'file'])->name('download.file');
     Route::get('/p/{session}/gif', [DownloadController::class, 'gif'])->name('download.gif');
     Route::get('/p/{session}/live', [DownloadController::class, 'live'])->name('download.live');
+    Route::get('/p/{session}/view/{kind}', [DownloadController::class, 'view'])->whereIn('kind', ['final', 'live', 'gif'])->name('download.view');
+    Route::get('/p/{session}/raw/{photo}', [DownloadController::class, 'raw'])->name('download.raw');
+});
+Route::middleware('throttle:300,1')->group(function () {
+    Route::get('/media/{path}', [DownloadController::class, 'media'])->where('path', '.*')->name('media');
 });
 
 // Kiosk: dibuka operator/admin

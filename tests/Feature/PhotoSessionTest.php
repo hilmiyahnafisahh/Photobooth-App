@@ -282,4 +282,26 @@ class PhotoSessionTest extends TestCase
         $this->post('/login', ['email' => $op->email, 'password' => 'rahasia123'])->assertRedirect('/');
         $this->actingAs($op)->get('/')->assertOk()->assertDontSee('>Admin</a>', false);
     }
+
+    public function test_files_are_served_by_app_without_storage_link(): void
+    {
+        $t = $this->start();
+        foreach (range(0, 5) as $s) {
+            $this->take($t, $s);
+        }
+        $this->postJson("/kiosk/sessions/$t/finish", ['final' => UploadedFile::fake()->image('f.jpg', 1200, 1800),
+            'gif' => UploadedFile::fake()->create('live.gif', 20, 'image/gif'),
+            'live' => UploadedFile::fake()->create('live.mp4', 50, 'video/mp4')]);
+        $page = $this->get("/p/$t")->assertOk()->assertDontSee('/storage/');
+        foreach (['final', 'live', 'gif'] as $k) {
+            $this->get("/p/$t/view/$k")->assertOk();
+        }
+        $photo = PhotoSession::where('token', $t)->first()->photos()->first();
+        $this->get("/p/$t/raw/{$photo->id}")->assertOk();
+        $this->get('/p/'.$this->start().'/raw/'.$photo->id)->assertNotFound(); // foto sesi lain ditolak
+        $this->get('/media/../.env')->assertNotFound();
+        $this->get('/media/sessions/'.$t.'/final.jpg')->assertNotFound();
+        $this->travel(8)->days();
+        $this->get("/p/$t/view/final")->assertStatus(410);
+    }
 }

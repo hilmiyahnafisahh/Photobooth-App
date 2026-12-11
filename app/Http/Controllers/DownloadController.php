@@ -31,6 +31,39 @@ class DownloadController extends Controller
         return Storage::disk('public')->download($session->gif_path, "photobooth-{$session->id}.gif");
     }
 
+    /** Tampilkan file sesi langsung dari aplikasi (tidak butuh link public/storage). */
+    public function view(PhotoSession $session, string $kind)
+    {
+        $path = ['final' => $session->final_path, 'live' => $session->live_path, 'gif' => $session->gif_path][$kind] ?? null;
+
+        return $this->inline($session, $path);
+    }
+
+    public function raw(PhotoSession $session, \App\Models\Photo $photo)
+    {
+        abort_unless($photo->photo_session_id === $session->id, 404);
+
+        return $this->inline($session, $photo->path);
+    }
+
+    /** File publik lain (frame upload admin, banner kegiatan). */
+    public function media(string $path)
+    {
+        abort_unless(preg_match('#^(frames-upload|events)/[A-Za-z0-9._-]+$#', $path), 404);
+        abort_unless(Storage::disk('public')->exists($path), 404);
+
+        return response()->file(Storage::disk('public')->path($path), ['Cache-Control' => 'public, max-age=604800']);
+    }
+
+    private function inline(PhotoSession $session, ?string $path)
+    {
+        abort_unless($path && Storage::disk('public')->exists($path), 404);
+        abort_if($session->expires_at && $session->expires_at->isPast(), 410);
+
+        // BinaryFileResponse mendukung Range request → video bisa diputar di iPhone/Android
+        return response()->file(Storage::disk('public')->path($path), ['Cache-Control' => 'private, max-age=86400']);
+    }
+
     public function live(PhotoSession $session)
     {
         abort_unless($session->live_path, 404);

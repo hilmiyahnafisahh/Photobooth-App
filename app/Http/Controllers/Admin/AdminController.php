@@ -64,7 +64,7 @@ class AdminController extends Controller
 
         $path = $request->file('image')->store('frames-upload', 'public');
         Frame::create([
-            'name' => $data['name'], 'image_path' => 'storage/'.$path, 'thumbnail_path' => 'storage/'.$path,
+            'name' => $data['name'], 'image_path' => 'media/'.$path, 'thumbnail_path' => 'media/'.$path,
             'slots' => $slots, 'sort_order' => Frame::max('sort_order') + 1,
         ]);
 
