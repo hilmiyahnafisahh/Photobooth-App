@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>@include('partials.head')<title>Fotomu · {{ $session->event?->name ?? 'Photobooth' }}</title></head>
+<head>@include('partials.head')<title>Fotomu · EventBooth · {{ $session->event?->name ?? 'Photobooth' }}</title></head>
 <body class="bg-maroon-800 font-sans min-h-screen text-maroon-950">
 <div class="fixed inset-0 dots opacity-30"></div>
 <div class="relative max-w-md mx-auto p-5 pb-12">

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>@include('partials.head')<title>Masuk · Photobooth D3 Digital Accounting</title></head>
+<head>@include('partials.head')<title>Masuk · EventBooth D3 Digital Accounting</title></head>
 <body class="bg-maroon-800 font-sans min-h-screen grid place-items-center p-6 text-maroon-950">
 <div class="fixed inset-0 dots opacity-30"></div>
 <div class="fixed top-0 inset-x-0 h-6 checker"></div><div class="fixed bottom-0 inset-x-0 h-6 checker"></div>

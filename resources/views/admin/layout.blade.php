@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>@include('partials.head')<title>@yield('title') · Admin Photobooth</title></head>
+<head>@include('partials.head')<title>@yield('title') · Admin EventBooth</title></head>
 <body class="bg-cream font-sans min-h-screen text-maroon-950">
 <div class="h-4 checker"></div>
 <div class="flex flex-col lg:flex-row min-h-[calc(100vh-1rem)]">

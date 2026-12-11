@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 @include('partials.head')
-<title>Photobooth · {{ $payload['event']['name'] ?? 'D3 Digital Accounting' }}</title>
+<title>EventBooth · {{ $payload['event']['name'] ?? 'D3 Digital Accounting' }}</title>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
