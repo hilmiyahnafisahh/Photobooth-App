@@ -28,19 +28,19 @@
 @if ($available->count())
 <form method="POST" action="{{ route('admin.events.frames.attach', $event) }}" class="panel p-6 mt-8">@csrf
   <h2 class="font-black text-xl">Tambah dari Bank Frame</h2>
-  <div class="grid grid-cols-4 md:grid-cols-6 xl:grid-cols-8 gap-3 mt-3">@foreach ($available as $f)<label class="text-xs"><img src="{{ asset($f->thumbnail_path) }}" class="rounded border-2 border-maroon-950"><span class="flex items-center gap-1 mt-1"><input type="checkbox" name="frames[]" value="{{ $f->id }}"> {{ $f->name }}</span></label>@endforeach</div>
+  <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8 gap-3 mt-3">@foreach ($available as $f)<label class="text-xs"><img src="{{ asset($f->thumbnail_path) }}" class="rounded border-2 border-maroon-950"><span class="flex items-center gap-1 mt-1"><input type="checkbox" name="frames[]" value="{{ $f->id }}"> {{ $f->name }}</span></label>@endforeach</div>
   <button class="btn bg-maroon-700 text-cream px-6 py-2 mt-4">Tambahkan</button>
 </form>
 @endif
-<form method="POST" action="{{ route('admin.events.update', $event) }}" enctype="multipart/form-data" class="panel p-6 mt-8 max-w-2xl grid grid-cols-2 gap-3">@csrf @method('PUT')
-  <h2 class="font-black text-xl col-span-2">Detail & aturan</h2>
-  <input name="name" value="{{ $event->name }}" required class="col-span-2 rounded-xl border-[3px] border-maroon-950 px-3 py-2">
+<form method="POST" action="{{ route('admin.events.update', $event) }}" enctype="multipart/form-data" class="panel p-5 lg:p-6 mt-8 max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-3">@csrf @method('PUT')
+  <h2 class="font-black text-xl sm:col-span-2">Detail & aturan</h2>
+  <input name="name" value="{{ $event->name }}" required class="sm:col-span-2 rounded-xl border-[3px] border-maroon-950 px-3 py-2">
   <select name="event_category_id" class="rounded-xl border-[3px] border-maroon-950 px-3 py-2">@foreach($categories as $c)<option value="{{ $c->id }}" @selected($c->id == $event->event_category_id)>{{ $c->name }}</option>@endforeach</select>
   <input type="color" name="accent_color" value="{{ $event->accent() }}" class="h-11 w-full">
   @foreach (['tagline' => 'Tagline', 'date_text' => 'Tanggal', 'location' => 'Lokasi', 'hashtag' => 'Hashtag'] as $k => $l)<input name="{{ $k }}" value="{{ $event->$k }}" placeholder="{{ $l }}" class="rounded-xl border-[3px] border-maroon-950 px-3 py-2">@endforeach
   @foreach (['countdown_seconds' => 'Countdown (dtk, kosong=3)', 'extra_takes' => 'Take tambahan (kosong=2)', 'max_retakes' => 'Retake (kosong=2)'] as $k => $l)<input type="number" name="{{ $k }}" value="{{ $event->$k }}" placeholder="{{ $l }}" class="rounded-xl border-[3px] border-maroon-950 px-3 py-2">@endforeach
   <label class="font-semibold"><input type="hidden" name="live_enabled" value="0"><input type="checkbox" name="live_enabled" value="1" @checked($event->live_enabled)> Live Photo</label>
-  <input type="file" name="banner" accept="image/*" class="col-span-2">
+  <input type="file" name="banner" accept="image/*" class="sm:col-span-2 max-w-full">
   <button class="btn bg-maroon-700 text-cream px-6 py-2">Simpan</button>
 </form>
 @endsection

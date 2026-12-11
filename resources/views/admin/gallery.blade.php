@@ -1,9 +1,9 @@
 @extends('admin.layout')
 @section('title', 'Galeri')
 @section('content')
-<form class="mb-6 flex gap-3 max-w-3xl"><input name="q" value="{{ $q }}" placeholder="Cari nama pengunjung…" class="flex-1 rounded-xl border-[3px] border-maroon-950 px-4 py-2">
+<form class="mb-6 flex flex-wrap gap-3 max-w-3xl"><input name="q" value="{{ $q }}" placeholder="Cari nama pengunjung…" class="flex-1 min-w-[12rem] rounded-xl border-[3px] border-maroon-950 px-4 py-2">
   <select name="event" class="rounded-xl border-[3px] border-maroon-950 px-3 py-2"><option value="">Semua kegiatan</option>@foreach ($events as $e)<option value="{{ $e->id }}" @selected($eventId == $e->id)>{{ $e->name }}</option>@endforeach</select><button class="btn bg-maroon-700 text-cream px-5">Cari</button></form>
-<div class="grid grid-cols-6 gap-5">
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3 lg:gap-5">
   @forelse ($sessions as $s)
     <div class="panel !rounded-2xl !shadow-popsm p-3">
       <a href="{{ route('download', $s) }}" target="_blank"><img src="{{ route('download.view', [$s, 'final']) }}" class="rounded-lg border-2 border-maroon-950"></a>

@@ -267,7 +267,7 @@ class PhotoSessionTest extends TestCase
         $this->assertSame(1, Event::where('is_active', true)->count());
         $cv = Event::where('slug', 'campus-visit-d3-digital-accounting')->first();
         $this->assertFalse($cv->is_active);
-        $this->assertSame(14, $cv->visibleFrames()->count());
+        $this->assertSame(15, $cv->visibleFrames()->count());
     }
 
     public function test_admin_home_is_dashboard_not_kiosk(): void

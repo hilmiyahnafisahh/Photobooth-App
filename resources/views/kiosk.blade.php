@@ -6,50 +6,50 @@
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
-<body class="bg-maroon-800 text-maroon-950 font-sans min-h-screen overflow-hidden select-none" x-data="booth()" x-init="init()" @pointerdown="poke()">
+<body class="bg-maroon-800 text-maroon-950 font-sans min-h-screen lg:overflow-hidden select-none" x-data="booth()" x-init="init()" @pointerdown="poke()">
 
 <!-- background -->
 <div class="fixed inset-0 dots opacity-30 pointer-events-none"></div>
 <div class="fixed top-0 inset-x-0 h-7 checker opacity-90"></div>
 <div class="fixed bottom-0 inset-x-0 h-7 checker opacity-90"></div>
 
-<div class="relative z-10 h-screen p-10 pt-14 pb-14 flex flex-col">
+<div class="relative z-10 min-h-screen lg:h-screen p-3 pt-10 pb-12 sm:p-6 sm:pt-12 lg:p-10 lg:pt-14 lg:pb-14 flex flex-col">
 
   <!-- ============ START ============ -->
-  <section x-show="screen==='start'" x-cloak class="flex-1 grid lg:grid-cols-[1.2fr_1fr] gap-8">
-    <div class="panel bg-cream p-10 flex flex-col relative overflow-hidden">
+  <section x-show="screen==='start'" x-cloak class="flex-1 grid lg:grid-cols-[1.2fr_1fr] gap-4 lg:gap-8">
+    <div class="panel bg-cream p-5 sm:p-8 lg:p-10 flex flex-col relative overflow-hidden min-h-[55vh] lg:min-h-0">
       @include('partials.logo')
       <div class="relative z-10 flex-1 flex flex-col justify-center">
         <template x-if="event">
           <div>
-            <div class="flex items-center gap-3">
-              <div class="inline-block -rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-5 py-1 font-script text-4xl shadow-popsm">Welcome</div>
-              <span x-show="event.category" class="rounded-full border-[3px] border-maroon-950 px-4 py-1 font-bold text-cream bg-maroon-700" x-text="(event.icon || '') + ' ' + event.category"></span>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="inline-block -rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-4 lg:px-5 py-1 font-script text-3xl lg:text-4xl shadow-popsm">Welcome</div>
+              <span x-show="event.category" class="whitespace-nowrap rounded-full border-[3px] border-maroon-950 px-3 lg:px-4 py-1 text-sm lg:text-base font-bold text-cream bg-maroon-700" x-text="(event.icon || '') + ' ' + event.category"></span>
             </div>
             <img x-show="event.banner" :src="event.banner" class="mt-5 max-h-40 rounded-2xl border-[3px] border-maroon-950">
-            <h1 class="mt-5 font-black leading-[.92] tracking-tight uppercase break-words text-maroon-700" :class="event.name.length > 28 ? 'text-6xl' : 'text-7xl xl:text-8xl'" x-text="event.name"></h1>
-            <p class="mt-4 text-xl font-semibold"><span x-text="[event.date_text, event.location].filter(Boolean).join(' · ')"></span>
+            <h1 class="mt-5 font-black leading-[.92] tracking-tight uppercase break-words text-maroon-700" :class="event.name.length > 28 ? 'text-4xl sm:text-5xl xl:text-6xl' : 'text-5xl sm:text-6xl xl:text-8xl'" x-text="event.name"></h1>
+            <p class="mt-4 text-base sm:text-xl font-semibold"><span x-text="[event.date_text, event.location].filter(Boolean).join(' · ')"></span>
               <span x-show="event.tagline" class="font-script text-maroon-700" x-text="'· ' + event.tagline"></span></p>
             <p x-show="event.hashtag" class="mt-2 font-mono font-bold" x-text="event.hashtag"></p>
           </div>
         </template>
         <template x-if="!event">
-          <div><h1 class="text-6xl font-black leading-tight">Booth belum dibuka</h1>
+          <div><h1 class="text-4xl sm:text-6xl font-black leading-tight">Booth belum dibuka</h1>
             <p class="mt-4 text-xl font-semibold">Admin belum mengaktifkan kegiatan. Buka menu Admin → Kegiatan lalu klik <b>Aktifkan</b>.</p></div>
         </template>
       </div>
-      <p class="relative z-10 text-xs opacity-60 max-w-[60%]">Foto disimpan untuk dokumentasi acara dan dihapus otomatis setelah masa berlaku link download.</p>
-      <div class="absolute -right-16 -bottom-16 w-48 h-48 rounded-full bg-blush border-[3px] border-maroon-950 z-0"></div>
-      <div class="absolute z-10 right-6 bottom-6 font-mono text-sm rotate-[-8deg] bg-white border-2 border-maroon-950 rounded-lg px-3 py-1">debit = kredit ✓</div>
+      <p class="relative z-10 mt-6 lg:mt-0 text-xs opacity-60 sm:max-w-[60%]">Foto disimpan untuk dokumentasi acara dan dihapus otomatis setelah masa berlaku link download.</p>
+      <div class="hidden sm:block absolute -right-16 -bottom-16 w-48 h-48 rounded-full bg-blush border-[3px] border-maroon-950 z-0"></div>
+      <div class="hidden sm:block absolute z-10 right-6 bottom-6 font-mono text-sm rotate-[-8deg] bg-white border-2 border-maroon-950 rounded-lg px-3 py-1">debit = kredit ✓</div>
     </div>
     <div class="flex flex-col gap-8">
-      <div class="panel p-8 flex-1 flex flex-col items-center justify-center text-center">
-        <div class="text-8xl">📸</div>
+      <div class="panel p-6 lg:p-8 flex-1 flex flex-col items-center justify-center text-center">
+        <div class="text-6xl lg:text-8xl">📸</div>
         <h2 class="mt-4 text-3xl font-black">Siap berfoto?</h2>
         <p class="mt-2 font-medium opacity-70"><span x-text="settings.countdown_seconds"></span> detik per jepret · take = jumlah foto + <span x-text="settings.extra_takes"></span> · <span x-text="settings.max_retakes"></span>x retake<span x-show="settings.live_enabled"> · ✨ Live Photo</span></p>
-        <button class="btn mt-8 bg-maroon-700 text-cream text-2xl px-12 py-5" :disabled="!event || !frames.length" @click="screen='name'; $nextTick(() => $refs.name.focus())">Mulai Foto →</button>
+        <button class="btn mt-6 lg:mt-8 bg-maroon-700 text-cream text-xl lg:text-2xl px-10 lg:px-12 py-4 lg:py-5" :disabled="!event || !frames.length" @click="screen='name'; $nextTick(() => $refs.name.focus())">Mulai Foto →</button>
       </div>
-      <div class="grid grid-cols-3 gap-4 text-center font-bold">
+      <div class="grid grid-cols-3 gap-2 lg:gap-4 text-center font-bold text-sm lg:text-base">
         <template x-for="(t,i) in ['Pilih frame','Berpose!','Scan QR']">
           <div class="panel !rounded-2xl !shadow-popsm py-4"><div class="text-3xl font-black text-maroon-700" x-text="i+1"></div><div x-text="t"></div></div>
         </template>
@@ -58,10 +58,10 @@
   </section>
 
   <!-- ============ ISI NAMA ============ -->
-  <section x-show="screen==='name'" x-cloak class="flex-1 panel p-10 flex flex-col min-h-0">
-    <header class="flex items-center justify-between">
-      <button class="btn bg-white w-14 h-14 !p-0 text-2xl" @click="screen='start'">←</button>
-      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">KENALAN DULU, YUK!</h2>
+  <section x-show="screen==='name'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-10 flex flex-col min-h-0">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <button class="btn bg-white w-11 h-11 lg:w-14 lg:h-14 !p-0 text-xl lg:text-2xl" @click="screen='start'">←</button>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">KENALAN DULU, YUK!</h2>
       <span class="w-14"></span>
     </header>
     <form class="flex-1 flex flex-col items-center justify-center text-center" @submit.prevent="submitName()">
@@ -69,84 +69,84 @@
       <label for="visitor" class="mt-6 text-2xl font-black">Siapa namamu?</label>
       <p class="mt-1 font-medium opacity-70">Nama akan tampil di halaman download fotomu (QR).</p>
       <input id="visitor" x-ref="name" x-model="visitorName" maxlength="60" autocomplete="off" placeholder="contoh: Budi &amp; Teman-teman"
-             class="mt-6 w-full max-w-2xl text-center text-4xl font-black rounded-3xl border-[3px] border-maroon-950 bg-cream px-6 py-5 shadow-pop focus:outline-none focus:ring-4 focus:ring-lime">
+             class="mt-6 w-full max-w-2xl text-center text-2xl sm:text-4xl font-black rounded-3xl border-[3px] border-maroon-950 bg-cream px-6 py-5 shadow-pop focus:outline-none focus:ring-4 focus:ring-lime">
       <p x-show="nameError" class="mt-3 font-semibold text-maroon-700" x-text="nameError"></p>
-      <button class="btn mt-8 bg-maroon-700 text-cream text-2xl px-14 py-5" :disabled="visitorName.trim().length < 2">Lanjut →</button>
+      <button class="btn mt-8 bg-maroon-700 text-cream text-xl lg:text-2xl px-10 lg:px-14 py-4 lg:py-5" :disabled="visitorName.trim().length < 2">Lanjut →</button>
     </form>
   </section>
 
   <!-- ============ PILIH FRAME ============ -->
-  <section x-show="screen==='frames'" x-cloak class="flex-1 panel p-8 flex flex-col min-h-0">
-    <header class="flex items-center justify-between gap-6">
-      <button class="btn bg-white w-14 h-14 !p-0 text-2xl" @click="screen='name'">←</button>
-      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">PILIH FRAME <span class="text-maroon-950 text-2xl align-middle" x-text="'· ' + visitorName.trim()"></span></h2>
-      <div class="flex gap-2">
+  <section x-show="screen==='frames'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
+    <header class="flex flex-wrap items-center justify-between gap-3 lg:gap-6">
+      <button class="btn bg-white w-11 h-11 lg:w-14 lg:h-14 !p-0 text-xl lg:text-2xl" @click="screen='name'">←</button>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">PILIH FRAME <span class="text-maroon-950 text-2xl align-middle" x-text="'· ' + visitorName.trim()"></span></h2>
+      <div class="flex flex-wrap gap-2">
         <template x-for="f in ['all',4,6,8]">
-          <button class="btn !shadow-popsm px-5 py-2" :class="filter===f?'bg-maroon-950 text-cream':'bg-white'" @click="filter=f" x-text="f==='all'?'Semua':f+' foto'"></button>
+          <button class="btn !shadow-popsm px-3 lg:px-5 py-1.5 lg:py-2 text-sm lg:text-base" :class="filter===f?'bg-maroon-950 text-cream':'bg-white'" @click="filter=f" x-text="f==='all'?'Semua':f+' foto'"></button>
         </template>
       </div>
     </header>
-    <div class="mt-6 flex-1 min-h-0 grid grid-cols-[1fr_340px] gap-8">
-      <div class="overflow-y-auto pr-4 pb-4 grid grid-cols-2 xl:grid-cols-3 gap-8 content-start">
+    <div class="mt-4 lg:mt-6 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4 lg:gap-8">
+      <div class="lg:overflow-y-auto lg:pr-4 pb-4 grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5 lg:gap-8 content-start">
         <template x-for="fr in frames.filter(f=>filter==='all'||f.count===filter)" :key="fr.id">
-          <button @click="frame=fr" class="relative rounded-3xl border-[3px] border-maroon-950 bg-blush p-4 transition hover:-translate-y-1 text-left"
+          <button @click="frame=fr" class="relative rounded-2xl lg:rounded-3xl border-[3px] border-maroon-950 bg-blush p-2 sm:p-4 transition hover:-translate-y-1 text-left"
                   :class="frame?.id===fr.id ? 'ring-4 ring-lime shadow-pop -translate-y-1' : 'shadow-popsm'">
             <img :src="fr.thumb" class="w-full rounded-xl bg-white border-2 border-maroon-950/20">
-            <span class="absolute top-6 right-6 bg-maroon-950 text-cream text-sm font-bold rounded-full px-3 py-1" x-text="fr.count+' foto'"></span>
+            <span class="absolute top-3 right-3 sm:top-6 sm:right-6 bg-maroon-950 text-cream text-xs sm:text-sm font-bold rounded-full px-2 sm:px-3 py-1" x-text="fr.count+' foto'"></span>
             <span x-show="frame?.id===fr.id" class="absolute top-6 left-6 bg-lime border-2 border-maroon-950 rounded-full w-9 h-9 grid place-items-center font-black">✓</span>
-            <div class="mt-3 font-bold text-lg leading-tight" x-text="fr.name"></div>
+            <div class="mt-2 sm:mt-3 font-bold text-sm sm:text-lg leading-tight" x-text="fr.name"></div>
           </button>
         </template>
       </div>
-      <aside class="rounded-3xl bg-cream border-[3px] border-maroon-950 p-6 flex flex-col">
-        <div class="font-black tracking-widest text-sm">FRAME TERPILIH</div>
-        <div class="flex-1 grid place-items-center mt-4">
+      <aside class="sticky bottom-2 lg:static rounded-3xl bg-cream border-[3px] border-maroon-950 p-4 lg:p-6 flex flex-col shadow-pop lg:shadow-none">
+        <div class="hidden lg:block font-black tracking-widest text-sm">FRAME TERPILIH</div>
+        <div class="hidden lg:grid flex-1 place-items-center mt-4">
           <template x-if="frame"><img :src="frame.thumb" class="max-h-[46vh] rounded-xl border-[3px] border-maroon-950 shadow-pop bg-white"></template>
           <template x-if="!frame"><div class="text-center opacity-50 font-semibold">Ketuk salah satu frame</div></template>
         </div>
-        <div class="mt-4 font-bold text-center" x-text="frame ? frame.name + ' · ' + takeCount(frame) + ' take' : ''"></div>
-        <button class="btn mt-4 bg-maroon-700 text-cream text-xl py-4" :disabled="!frame || busy" @click="startSession()">Lanjut →</button>
+        <div class="lg:mt-4 font-bold text-center text-sm lg:text-base" x-text="frame ? frame.name + ' · ' + takeCount(frame) + ' take' : ''"></div>
+        <button class="btn mt-3 lg:mt-4 bg-maroon-700 text-cream text-lg lg:text-xl py-3 lg:py-4" :disabled="!frame || busy" @click="startSession()">Lanjut →</button>
       </aside>
     </div>
   </section>
 
   <!-- ============ INSTRUKSI ============ -->
-  <section x-show="screen==='guide'" x-cloak class="flex-1 panel p-10 flex flex-col min-h-0">
-    <header class="flex items-center justify-between">
-      <button class="btn bg-white w-14 h-14 !p-0 text-2xl" @click="screen='frames'">←</button>
-      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">SEBELUM MULAI</h2>
+  <section x-show="screen==='guide'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-10 flex flex-col min-h-0">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <button class="btn bg-white w-11 h-11 lg:w-14 lg:h-14 !p-0 text-xl lg:text-2xl" @click="screen='frames'">←</button>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">SEBELUM MULAI</h2>
       <span class="bg-cream border-[3px] border-maroon-950 rounded-full px-5 py-2 font-bold">📷 <span x-text="frame?.name"></span></span>
     </header>
-    <div class="mt-8 flex-1 min-h-0 grid grid-cols-[1fr_320px] gap-10 items-center">
-      <ol class="grid grid-cols-2 gap-6">
+    <div class="mt-6 lg:mt-8 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 lg:gap-10 items-center">
+      <ol class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-6">
         <template x-for="(g,i) in guideSteps()" :key="i">
-          <li class="rounded-3xl bg-cream border-[3px] border-maroon-950 shadow-popsm p-6 flex gap-4">
+          <li class="rounded-3xl bg-cream border-[3px] border-maroon-950 shadow-popsm p-4 lg:p-6 flex gap-4">
             <span class="shrink-0 w-12 h-12 rounded-full bg-maroon-700 text-cream border-[3px] border-maroon-950 grid place-items-center text-xl font-black" x-text="i+1"></span>
             <div><div class="text-xl font-black" x-text="g[0]"></div><p class="mt-1 font-medium opacity-75" x-text="g[1]"></p></div>
           </li>
         </template>
       </ol>
       <div class="text-center">
-        <div class="text-7xl">🤳</div>
+        <div class="hidden lg:block text-7xl">🤳</div>
         <p class="mt-4 font-bold text-lg">Sudah siap? Rapikan posisi, lalu tekan mulai.</p>
-        <button class="btn mt-6 w-full bg-maroon-700 text-cream text-2xl py-5" :disabled="busy" @click="beginShoot()">▶ Mulai</button>
+        <button class="btn mt-4 lg:mt-6 w-full bg-maroon-700 text-cream text-xl lg:text-2xl py-4 lg:py-5" :disabled="busy" @click="beginShoot()">▶ Mulai</button>
       </div>
     </div>
   </section>
 
   <!-- ============ FOTO ============ -->
-  <section x-show="screen==='shoot'" x-cloak class="flex-1 panel p-8 flex flex-col min-h-0">
-    <header class="flex items-center justify-between">
-      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">TAKE PHOTOS</h2>
-      <div class="flex gap-3 font-bold">
+  <section x-show="screen==='shoot'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">TAKE PHOTOS</h2>
+      <div class="flex flex-wrap gap-2 lg:gap-3 font-bold text-sm lg:text-base">
         <span class="bg-cream border-[3px] border-maroon-950 rounded-full px-5 py-2">📷 <span x-text="frame?.name"></span></span>
         <span class="bg-lime border-[3px] border-maroon-950 rounded-full px-5 py-2">Sisa retake: <span x-text="state.retake_left"></span></span>
       </div>
     </header>
-    <div class="mt-6 flex-1 min-h-0 grid grid-cols-[300px_1fr_300px] gap-8">
+    <div class="mt-4 lg:mt-6 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[300px_1fr_300px] gap-4 lg:gap-8 content-start lg:content-stretch">
       <div class="flex flex-col min-h-0">
         <div class="font-black">FOTO KAMU (<span x-text="filled()"></span>/<span x-text="state.total_takes"></span>)</div>
-        <div class="mt-3 grid grid-cols-2 gap-3 overflow-y-auto content-start">
+        <div class="mt-3 grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-2 gap-2 lg:gap-3 lg:overflow-y-auto content-start">
           <template x-for="(p,i) in shots" :key="i">
             <div class="aspect-[4/3] rounded-xl border-[3px] border-maroon-950 bg-blush overflow-hidden grid place-items-center font-black text-maroon-700"
                  :class="current===i && phase!=='idle' ? 'ring-4 ring-lime' : ''">
@@ -156,17 +156,17 @@
           </template>
         </div>
       </div>
-      <div class="relative rounded-3xl border-[3px] border-maroon-950 bg-maroon-950 overflow-hidden grid place-items-center">
+      <div class="order-first lg:order-none relative rounded-3xl border-[3px] border-maroon-950 bg-maroon-950 overflow-hidden grid place-items-center aspect-[4/3] lg:aspect-auto">
         <video x-ref="video" autoplay playsinline muted class="w-full h-full object-cover -scale-x-100" :style="filterCss()"></video>
         <div x-show="camError" class="absolute inset-0 grid place-items-center text-cream text-center p-10 font-semibold" x-text="camError"></div>
         <div x-show="phase==='count'" class="absolute inset-0 grid place-items-center pointer-events-none">
-          <div class="w-48 h-48 rounded-full bg-cream/85 border-[6px] border-maroon-950 grid place-items-center text-8xl font-black" x-text="count"></div>
+          <div class="w-28 h-28 lg:w-48 lg:h-48 rounded-full bg-cream/85 border-[6px] border-maroon-950 grid place-items-center text-6xl lg:text-8xl font-black" x-text="count"></div>
         </div>
         <div x-show="flash" class="absolute inset-0 bg-white"></div>
         <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-cream border-[3px] border-maroon-950 rounded-full px-6 py-2 font-black"
              x-text="phase==='idle' ? 'Siap?' : 'Take ' + (current+1) + ' / ' + state.total_takes"></div>
       </div>
-      <div class="flex flex-col justify-center gap-5 text-center">
+      <div class="hidden lg:flex flex-col justify-center gap-5 text-center">
         <div class="font-black text-2xl">SMILE, YOU'RE<br>ON CAMERA!</div>
         <p class="font-medium opacity-70">Kamera jepret otomatis setelah hitungan <span x-text="state.countdown_seconds"></span> detik. Tunjukkan gaya terbaikmu ✨</p>
         
@@ -175,17 +175,17 @@
   </section>
 
   <!-- ============ EDIT ============ -->
-  <section x-show="screen==='review'" x-cloak class="flex-1 panel p-8 flex flex-col min-h-0">
-    <header class="flex items-center justify-between">
-      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">ATUR FOTO DI FRAME</h2>
-      <span class="bg-lime border-[3px] border-maroon-950 rounded-full px-5 py-2 font-bold">Sisa retake: <span x-text="state.retake_left"></span>/<span x-text="settings.max_retakes"></span></span>
+  <section x-show="screen==='review'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">ATUR FOTO DI FRAME</h2>
+      <span class="bg-lime border-[3px] border-maroon-950 rounded-full px-4 lg:px-5 py-1.5 lg:py-2 font-bold text-sm lg:text-base">Sisa retake: <span x-text="state.retake_left"></span>/<span x-text="settings.max_retakes"></span></span>
     </header>
-    <div class="mt-6 flex-1 min-h-0 grid grid-cols-[1fr_auto_400px] gap-8">
+    <div class="mt-4 lg:mt-6 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_auto_400px] gap-4 lg:gap-8 content-start lg:content-stretch">
       <!-- strip 8 foto -->
       <div class="flex flex-col min-h-0">
         <div class="font-black tracking-widest text-sm">FOTO KAMU (<span x-text="shots.length"></span>)</div>
         <p class="text-sm opacity-60">Ketuk foto untuk memasukkan ke slot <b x-text="'#'+(sel+1)"></b></p>
-        <div class="mt-3 grid grid-cols-2 gap-3 overflow-y-auto pr-2 content-start">
+        <div class="mt-3 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-2 gap-2 lg:gap-3 lg:overflow-y-auto lg:pr-2 content-start">
           <template x-for="(p,i) in shots" :key="i">
             <div class="relative">
               <button class="block w-full aspect-[4/3] rounded-xl border-[3px] overflow-hidden"
@@ -201,8 +201,8 @@
         </div>
       </div>
       <!-- canvas -->
-      <div class="grid place-items-center min-h-0 bg-cream rounded-3xl border-[3px] border-maroon-950 p-4">
-        <canvas x-ref="preview" width="1200" height="1800" class="h-[64vh] w-auto rounded-xl shadow-pop touch-none cursor-grab"
+      <div class="order-first lg:order-none grid place-items-center min-h-0 bg-cream rounded-3xl border-[3px] border-maroon-950 p-3 lg:p-4">
+        <canvas x-ref="preview" width="1200" height="1800" class="h-[52vh] sm:h-[60vh] lg:h-[64vh] w-auto max-w-full rounded-xl shadow-pop touch-none cursor-grab"
                 @pointerdown="dragStart($event)" @pointermove="dragMove($event)" @pointerup="drag=null" @pointerleave="drag=null"
                 @wheel.prevent="setZoom(layout[sel].zoom - $event.deltaY/800)"></canvas>
       </div>
@@ -252,34 +252,34 @@
   </section>
 
   <!-- ============ HASIL ============ -->
-  <section x-show="screen==='result'" x-cloak class="flex-1 grid grid-cols-[1fr_1fr] gap-8 min-h-0">
-    <div class="panel bg-cream p-6 flex flex-col items-center justify-center gap-4 min-h-0">
+  <section x-show="screen==='result'" x-cloak class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8 min-h-0">
+    <div class="panel bg-cream p-4 lg:p-6 flex flex-col items-center justify-center gap-4 min-h-0">
       <div x-show="gifUrl || liveUrl" class="flex gap-2">
         <button class="btn !shadow-popsm px-5 py-1" :class="view==='photo'?'bg-maroon-950 text-cream':'bg-white'" @click="view='photo'">📷 Foto</button>
         <button x-show="liveUrl" class="btn !shadow-popsm px-5 py-1" :class="view==='live'?'bg-maroon-950 text-cream':'bg-white'" @click="view='live'">✨ Live</button>
         <button x-show="gifUrl" class="btn !shadow-popsm px-5 py-1" :class="view==='gif'?'bg-maroon-950 text-cream':'bg-white'" @click="view='gif'">🎞 GIF</button>
       </div>
-      <img x-show="view!=='live'" :src="view==='gif' ? gifUrl : finalUrl" class="max-h-[68vh] rounded-xl border-[3px] border-maroon-950 shadow-pop">
-      <video x-show="view==='live'" :src="liveUrl" autoplay muted loop playsinline class="max-h-[68vh] rounded-xl border-[3px] border-maroon-950 shadow-pop"></video>
+      <img x-show="view!=='live'" :src="view==='gif' ? gifUrl : finalUrl" class="max-h-[60vh] lg:max-h-[68vh] max-w-full rounded-xl border-[3px] border-maroon-950 shadow-pop">
+      <video x-show="view==='live'" :src="liveUrl" autoplay muted loop playsinline class="max-h-[60vh] lg:max-h-[68vh] max-w-full rounded-xl border-[3px] border-maroon-950 shadow-pop"></video>
     </div>
-    <div class="panel p-10 flex flex-col items-center justify-center text-center">
-      <div class="-rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-6 py-1 font-script text-4xl shadow-popsm">Yaay!</div>
-      <h2 class="mt-5 text-4xl font-black">SCAN QR CODE</h2>
+    <div class="panel p-6 lg:p-10 flex flex-col items-center justify-center text-center">
+      <div class="-rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-6 py-1 font-script text-3xl lg:text-4xl shadow-popsm">Yaay!</div>
+      <h2 class="mt-5 text-2xl lg:text-4xl font-black">SCAN QR CODE</h2>
       <p class="font-bold text-xl text-maroon-700" x-text="'Hai, ' + visitorName + '!'"></p>
       <p class="mt-1 font-medium opacity-70">Scan pakai HP untuk download fotomu</p>
       <p class="mt-1 text-sm font-bold text-maroon-700">QR khusus sesi ini · berlaku sampai <span x-text="expiresAt"></span></p>
       <div class="relative mt-6 p-4 bg-white rounded-2xl border-[3px] border-maroon-950 shadow-pop"><div x-ref="qr"></div>
         <span x-show="qrDummy" class="absolute -top-4 -right-4 rotate-6 bg-lime border-[3px] border-maroon-950 rounded-full px-3 py-1 text-sm font-black">QR DEMO</span></div>
-      <div class="mt-8 flex gap-4">
-        <button class="btn bg-white px-8 py-4 text-lg" @click="printFinal()">🖨️ Cetak</button>
-        <button class="btn bg-maroon-700 text-cream px-8 py-4 text-lg" @click="reset()">Selesai ✓</button>
+      <div class="mt-6 lg:mt-8 flex flex-wrap justify-center gap-3 lg:gap-4">
+        <button class="btn bg-white px-6 lg:px-8 py-3 lg:py-4 text-lg" @click="printFinal()">🖨️ Cetak</button>
+        <button class="btn bg-maroon-700 text-cream px-6 lg:px-8 py-3 lg:py-4 text-lg" @click="reset()">Selesai ✓</button>
       </div>
       <p class="mt-6 text-sm opacity-60">Kembali ke awal otomatis dalam <span x-text="idleLeft"></span> detik</p>
     </div>
   </section>
 
   <!-- footer -->
-  <div class="absolute bottom-9 right-10 text-cream/80 text-xs font-semibold flex gap-4 items-center">
+  <div class="absolute bottom-3 right-4 lg:bottom-9 lg:right-10 text-cream/80 text-xs font-semibold flex gap-4 items-center">
     <span>{{ auth()->user()->name }}</span>
     <form method="POST" action="{{ route('logout') }}">@csrf<button class="underline">Keluar</button></form>
   </div>

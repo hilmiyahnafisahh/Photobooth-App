@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Frame')
 @section('content')
-<div class="grid grid-cols-6 gap-5">
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3 lg:gap-5">
   @foreach ($frames as $f)
     <div class="panel !rounded-2xl !shadow-popsm p-3 {{ $f->is_active ? '' : 'opacity-50' }}">
       <img src="{{ asset($f->thumbnail_path) }}" class="w-full rounded-lg bg-white border-2 border-maroon-950">

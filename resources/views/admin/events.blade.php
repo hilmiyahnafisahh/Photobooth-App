@@ -1,12 +1,12 @@
 @extends('admin.layout')
 @section('title', 'Kegiatan')
 @section('content')
-<div class="grid grid-cols-[2fr_1fr] gap-8">
+<div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6 lg:gap-8">
   <div class="space-y-4">
     @foreach ($events as $e)
-      <div class="panel !rounded-2xl p-5 flex items-center gap-4" style="border-left:12px solid {{ $e->accent() }}">
-        <div class="flex-1">
-          <div class="font-black text-xl">{{ $e->name }} @if($e->is_active)<span class="ml-2 text-xs bg-lime border-2 border-maroon-950 rounded-full px-2">● TAMPIL DI KIOSK</span>@endif</div>
+      <div class="panel !rounded-2xl p-4 lg:p-5 flex flex-wrap items-center gap-3 lg:gap-4" style="border-left:12px solid {{ $e->accent() }}">
+        <div class="flex-1 min-w-[12rem]">
+          <div class="font-black text-lg lg:text-xl">{{ $e->name }} @if($e->is_active)<span class="ml-2 text-xs bg-lime border-2 border-maroon-950 rounded-full px-2">● TAMPIL DI KIOSK</span>@endif</div>
           <div class="text-sm opacity-70">{{ $e->category?->icon }} {{ $e->category?->name }} · {{ $e->date_text }} · {{ $e->frames_count }} frame · {{ $e->sessions_count }} sesi</div>
         </div>
         <a href="{{ route('admin.events.show', $e) }}" class="btn bg-white px-4 py-2 text-sm">Kelola</a>
