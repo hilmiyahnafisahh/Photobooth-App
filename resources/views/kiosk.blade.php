@@ -54,13 +54,15 @@
         </template>
       </div>
     </header>
-    <div class="mt-6 flex-1 min-h-0 grid grid-cols-[1fr_360px] gap-8">
-      <div class="overflow-y-auto pr-3 grid grid-cols-5 gap-5 content-start">
+    <div class="mt-6 flex-1 min-h-0 grid grid-cols-[1fr_340px] gap-8">
+      <div class="overflow-y-auto pr-4 pb-4 grid grid-cols-2 xl:grid-cols-3 gap-8 content-start">
         <template x-for="fr in frames.filter(f=>filter==='all'||f.count===filter)" :key="fr.id">
-          <button @click="frame=fr" class="relative rounded-2xl border-[3px] border-maroon-950 bg-blush p-2 transition hover:-translate-y-1"
+          <button @click="frame=fr" class="relative rounded-3xl border-[3px] border-maroon-950 bg-blush p-4 transition hover:-translate-y-1 text-left"
                   :class="frame?.id===fr.id ? 'ring-4 ring-lime shadow-pop -translate-y-1' : 'shadow-popsm'">
-            <img :src="fr.thumb" class="w-full rounded-lg bg-white">
-            <span class="absolute top-3 right-3 bg-maroon-950 text-cream text-xs font-bold rounded-full px-2 py-0.5" x-text="fr.count+' foto'"></span>
+            <img :src="fr.thumb" class="w-full rounded-xl bg-white border-2 border-maroon-950/20">
+            <span class="absolute top-6 right-6 bg-maroon-950 text-cream text-sm font-bold rounded-full px-3 py-1" x-text="fr.count+' foto'"></span>
+            <span x-show="frame?.id===fr.id" class="absolute top-6 left-6 bg-lime border-2 border-maroon-950 rounded-full w-9 h-9 grid place-items-center font-black">✓</span>
+            <div class="mt-3 font-bold text-lg leading-tight" x-text="fr.name"></div>
           </button>
         </template>
       </div>
