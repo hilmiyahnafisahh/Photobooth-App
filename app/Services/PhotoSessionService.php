@@ -60,7 +60,7 @@ class PhotoSessionService
         return $this->state($session->fresh());
     }
 
-    public function finish(PhotoSession $session, UploadedFile $final): PhotoSession
+    public function finish(PhotoSession $session, UploadedFile $final, ?UploadedFile $gif = null): PhotoSession
     {
         $this->ensureInProgress($session);
 
@@ -69,7 +69,8 @@ class PhotoSessionService
         }
 
         $path = $final->storeAs("sessions/{$session->token}", 'final.jpg', 'public');
-        $session->update(['final_path' => $path, 'status' => 'completed']);
+        $gifPath = $gif?->storeAs("sessions/{$session->token}", 'live.gif', 'public');
+        $session->update(['final_path' => $path, 'gif_path' => $gifPath, 'status' => 'completed']);
 
         return $session;
     }

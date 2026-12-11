@@ -57,6 +57,9 @@ return [
     // Alamat yang dibuka HP pengunjung saat scan QR (mis. http://192.168.1.10:8000 atau https://domain)
     'public_url' => env('PUBLIC_URL'),
 
+    // true = QR di kiosk berisi link demo (sementara, sebelum jaringan/domain siap)
+    'qr_dummy' => env('QR_DUMMY', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

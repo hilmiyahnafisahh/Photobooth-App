@@ -78,6 +78,30 @@
     </div>
   </section>
 
+  <!-- ============ INSTRUKSI ============ -->
+  <section x-show="screen==='guide'" x-cloak class="flex-1 panel p-10 flex flex-col min-h-0">
+    <header class="flex items-center justify-between">
+      <button class="btn bg-white w-14 h-14 !p-0 text-2xl" @click="screen='frames'">←</button>
+      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">SEBELUM MULAI</h2>
+      <span class="bg-cream border-[3px] border-maroon-950 rounded-full px-5 py-2 font-bold">📷 <span x-text="frame?.name"></span></span>
+    </header>
+    <div class="mt-8 flex-1 min-h-0 grid grid-cols-[1fr_320px] gap-10 items-center">
+      <ol class="grid grid-cols-2 gap-6">
+        <template x-for="(g,i) in guideSteps()" :key="i">
+          <li class="rounded-3xl bg-cream border-[3px] border-maroon-950 shadow-popsm p-6 flex gap-4">
+            <span class="shrink-0 w-12 h-12 rounded-full bg-maroon-700 text-cream border-[3px] border-maroon-950 grid place-items-center text-xl font-black" x-text="i+1"></span>
+            <div><div class="text-xl font-black" x-text="g[0]"></div><p class="mt-1 font-medium opacity-75" x-text="g[1]"></p></div>
+          </li>
+        </template>
+      </ol>
+      <div class="text-center">
+        <div class="text-7xl">🤳</div>
+        <p class="mt-4 font-bold text-lg">Sudah siap? Rapikan posisi, lalu tekan mulai.</p>
+        <button class="btn mt-6 w-full bg-maroon-700 text-cream text-2xl py-5" :disabled="busy" @click="beginShoot()">▶ Mulai</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ FOTO ============ -->
   <section x-show="screen==='shoot'" x-cloak class="flex-1 panel p-8 flex flex-col min-h-0">
     <header class="flex items-center justify-between">
@@ -113,7 +137,7 @@
       <div class="flex flex-col justify-center gap-5 text-center">
         <div class="font-black text-2xl">SMILE, YOU'RE<br>ON CAMERA!</div>
         <p class="font-medium opacity-70">Kamera jepret otomatis setelah hitungan <span x-text="state.countdown_seconds"></span> detik. Tunjukkan gaya terbaikmu ✨</p>
-        <button class="btn bg-maroon-700 text-cream text-xl py-4" x-show="phase==='idle'" @click="runSequence()">Mulai Jepret ▶</button>
+        
       </div>
     </div>
   </section>
@@ -187,7 +211,7 @@
         </div>
         <div class="mt-auto">
           <p x-show="error" class="mb-3 text-sm font-semibold text-maroon-700" x-text="error"></p>
-          <button class="btn w-full bg-maroon-700 text-cream text-xl py-4" :disabled="busy" @click="finish()"><span x-text="busy?'Menyimpan…':'Selesai & Cetak →'"></span></button>
+          <button class="btn w-full bg-maroon-700 text-cream text-xl py-4" :disabled="busy" @click="finish()"><span x-text="busy?(busyText||'Menyimpan…'):'Selesai & Cetak →'"></span></button>
         </div>
       </aside>
     </div>
@@ -195,15 +219,20 @@
 
   <!-- ============ HASIL ============ -->
   <section x-show="screen==='result'" x-cloak class="flex-1 grid grid-cols-[1fr_1fr] gap-8 min-h-0">
-    <div class="panel bg-cream p-6 grid place-items-center min-h-0">
-      <img :src="finalUrl" class="max-h-[74vh] rounded-xl border-[3px] border-maroon-950 shadow-pop">
+    <div class="panel bg-cream p-6 flex flex-col items-center justify-center gap-4 min-h-0">
+      <div x-show="gifUrl" class="flex gap-2">
+        <button class="btn !shadow-popsm px-5 py-1" :class="!showGif?'bg-maroon-950 text-cream':'bg-white'" @click="showGif=false">📷 Foto</button>
+        <button class="btn !shadow-popsm px-5 py-1" :class="showGif?'bg-maroon-950 text-cream':'bg-white'" @click="showGif=true">✨ Live</button>
+      </div>
+      <img :src="showGif ? gifUrl : finalUrl" class="max-h-[68vh] rounded-xl border-[3px] border-maroon-950 shadow-pop">
     </div>
     <div class="panel p-10 flex flex-col items-center justify-center text-center">
       <div class="-rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-6 py-1 font-script text-4xl shadow-popsm">Yaay!</div>
       <h2 class="mt-5 text-4xl font-black">SCAN QR CODE</h2>
       <p class="mt-1 font-medium opacity-70">Scan pakai HP untuk download fotomu</p>
       <p class="mt-1 text-sm font-bold text-maroon-700">QR khusus sesi ini · berlaku sampai <span x-text="expiresAt"></span></p>
-      <div class="mt-6 p-4 bg-white rounded-2xl border-[3px] border-maroon-950 shadow-pop"><div x-ref="qr"></div></div>
+      <div class="relative mt-6 p-4 bg-white rounded-2xl border-[3px] border-maroon-950 shadow-pop"><div x-ref="qr"></div>
+        <span x-show="qrDummy" class="absolute -top-4 -right-4 rotate-6 bg-lime border-[3px] border-maroon-950 rounded-full px-3 py-1 text-sm font-black">QR DEMO</span></div>
       <div class="mt-8 flex gap-4">
         <button class="btn bg-white px-8 py-4 text-lg" @click="printFinal()">🖨️ Cetak</button>
         <button class="btn bg-maroon-700 text-cream px-8 py-4 text-lg" @click="reset()">Selesai ✓</button>
@@ -221,12 +250,13 @@
 </div>
 
 <script>
+const BURSTS = {}; // potongan gerakan per jepretan (tidak reaktif, biar ringan)
 function booth() {
   return {
     frames: @json($frames), settings: @json($settings),
     screen: 'start', filter: 'all', frame: null, state: {}, shots: [], current: 0,
     phase: 'idle', count: 0, flash: false, busy: false, error: '', camError: '',
-    fx: 'normal', finalUrl: '', expiresAt: '', layout: [], sel: 0, drag: null, imgCache: {}, raf: 0, idleLeft: 0, idleTimer: null, stream: null,
+    fx: 'normal', finalUrl: '', expiresAt: '', qrDummy: false, gifUrl: '', showGif: false, busyText: '', layout: [], sel: 0, drag: null, imgCache: {}, raf: 0, idleLeft: 0, idleTimer: null, stream: null,
     filters: [{id:'normal',label:'Normal',css:'none'},{id:'bw',label:'B&W',css:'grayscale(1) contrast(1.1)'},{id:'warm',label:'Warm',css:'sepia(.35) saturate(1.3)'}],
     csrf: document.querySelector('meta[name=csrf-token]').content,
 
@@ -256,9 +286,23 @@ function booth() {
         const fd = new FormData(); fd.append('frame_id', this.frame.id);
         this.state = await this.api('{{ route('kiosk.start') }}', fd);
         this.shots = Array(this.state.total_takes).fill(null);
-        this.current = 0; this.phase = 'idle'; this.screen = 'shoot';
-        await this.openCamera();
+        this.current = 0; this.phase = 'idle'; this.screen = 'guide';
       } catch (e) { alert(e.message); } finally { this.busy = false; }
+    },
+
+    guideSteps() {
+      const n = this.state.total_takes || this.settings.max_takes, c = this.state.countdown_seconds || this.settings.countdown_seconds;
+      return [
+        ['Lihat ke kamera', 'Berdiri di depan layar, pastikan semua wajah masuk ke dalam kotak preview.'],
+        [`${n}x jepret otomatis`, `Setiap foto ada hitung mundur ${c} detik. Ganti gaya di setiap jepretan!`],
+        [`Retake ${this.state.retake_left ?? this.settings.max_retakes}x`, 'Foto kurang pas? Kamu bisa mengulang setelah semua jepretan selesai.'],
+        ['Atur & scan QR', 'Pilih foto untuk tiap slot, zoom & geser, lalu scan QR untuk download foto + foto bergerak (GIF).'],
+      ];
+    },
+    async beginShoot() {
+      this.screen = 'shoot';
+      await this.openCamera();
+      this.runSequence();
     },
 
     async openCamera() {
@@ -277,11 +321,25 @@ function booth() {
         o.frequency.value = f; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); o.stop(a.currentTime + d); } catch {}
     },
 
-    async countdown() {
+    grabSmall() {
+      const v = this.$refs.video, vw = v.videoWidth || 1280, vh = v.videoHeight || 720;
+      let sw = vw, sh = vw * 3 / 4; if (sh > vh) { sh = vh; sw = vh * 4 / 3; }
+      const c = document.createElement('canvas'); c.width = 480; c.height = 360;
+      const x = c.getContext('2d'); x.translate(480, 0); x.scale(-1, 1);
+      x.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, 480, 360);
+      return c;
+    },
+
+    // hitung mundur; 1 detik terakhir direkam sebagai potongan gerakan (untuk GIF)
+    async countdown(slot) {
       this.phase = 'count';
       for (this.count = this.state.countdown_seconds; this.count > 0; this.count--) {
         if (this.count <= 3) this.beep();
-        await this.sleep(1000);
+        if (this.count === 1 && slot !== undefined) {
+          const b = [];
+          for (let k = 0; k < 10; k++) { b.push(this.grabSmall()); await this.sleep(100); }
+          BURSTS[slot] = b;
+        } else await this.sleep(1000);
       }
       this.beep(1400, .25); this.flash = true; await this.sleep(140); this.flash = false;
     },
@@ -306,7 +364,7 @@ function booth() {
         for (let i = 0; i < this.shots.length; i++) {
           if (this.shots[i]) continue;
           this.current = i;
-          await this.countdown();
+          await this.countdown(i);
           const img = this.capture();
           this.shots[i] = img; this.phase = 'saving';
           await this.upload(i, img);
@@ -322,7 +380,7 @@ function booth() {
       if (this.state.retake_left <= 0) return;
       this.error = ''; this.current = i; this.screen = 'shoot';
       try {
-        await this.countdown();
+        await this.countdown(i);
         const img = this.capture();
         await this.upload(i, img);
         this.shots[i] = img;
@@ -389,16 +447,50 @@ function booth() {
       l.ox += p.x - this.drag.x; l.oy += p.y - this.drag.y; this.drag = p; this.redraw();
     },
 
+    // GIF boomerang: setiap slot memutar potongan gerakannya di dalam frame
+    async makeGif() {
+      const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
+      const k = 0.4, W = 480, H = 720, css = this.filters.find(f => f.id === this.fx).css;
+      const fr = await this.loadImg(this.frame.image);
+      const stills = await Promise.all(this.layout.map(l => this.loadImg(this.shots[l.shot])));
+      const n = Math.min(...this.layout.map(l => BURSTS[l.shot]?.length || 1));
+      if (n < 2) return null;
+      const seq = [...Array(n).keys(), ...Array.from({ length: n - 2 }, (_, i) => n - 2 - i)];
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d', { willReadFrequently: true }), gif = GIFEncoder();
+      for (const f of seq) {
+        x.filter = 'none'; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+        this.layout.forEach((l, i) => {
+          const s0 = this.frame.slots[i], s = { x: s0.x * k, y: s0.y * k, w: s0.w * k, h: s0.h * k };
+          const img = BURSTS[l.shot]?.[f] || stills[i];
+          const p = this.place(s, img, { zoom: l.zoom, ox: l.ox * k, oy: l.oy * k });
+          x.save(); x.translate(s.x + s.w / 2, s.y + s.h / 2); x.rotate((s0.r || 0) * Math.PI / 180);
+          x.beginPath(); x.rect(-s.w / 2 - 1, -s.h / 2 - 1, s.w + 2, s.h + 2); x.clip();
+          x.filter = css; x.drawImage(img, p.x, p.y, p.w, p.h); x.restore();
+        });
+        x.filter = 'none'; x.drawImage(fr, 0, 0, W, H);
+        const data = x.getImageData(0, 0, W, H).data, pal = quantize(data, 256);
+        gif.writeFrame(applyPalette(data, pal), W, H, { palette: pal, delay: 90 });
+        await this.sleep(0);
+      }
+      gif.finish();
+      return new Blob([gif.bytes()], { type: 'image/gif' });
+    },
+
     async finish() {
       this.busy = true; this.error = '';
       try {
         await this.compose(true);
         const blob = await new Promise(r => this.$refs.preview.toBlob(r, 'image/jpeg', .93));
+        let gif = null;
+        try { this.busyText = 'Membuat foto bergerak…'; gif = await this.makeGif(); } catch (e) { console.warn('GIF gagal', e); }
+        this.busyText = 'Menyimpan…';
         const fd = new FormData(); fd.append('final', blob, 'final.jpg');
+        if (gif) fd.append('gif', gif, 'live.gif');
         const res = await this.api(`/kiosk/sessions/${this.state.token}/finish`, fd);
-        this.finalUrl = URL.createObjectURL(blob); this.expiresAt = res.expires_at;
+        this.finalUrl = URL.createObjectURL(blob); this.gifUrl = gif ? URL.createObjectURL(gif) : ''; this.showGif = false; this.expiresAt = res.expires_at;
         this.screen = 'result'; this.poke();
-        this.$nextTick(() => { this.$refs.qr.innerHTML = ''; new QRCode(this.$refs.qr, { text: res.download_url, width: 220, height: 220, colorDark: '#380404' }); });
+        this.$nextTick(() => { this.$refs.qr.innerHTML = ''; this.qrDummy = res.qr_dummy; new QRCode(this.$refs.qr, { text: res.qr_dummy ? 'https://expo-capstone-demo.example/p/DEMO' : res.download_url, width: 220, height: 220, colorDark: '#380404' }); });
       } catch (e) { this.error = e.message; } finally { this.busy = false; }
     },
 
@@ -410,7 +502,7 @@ function booth() {
 
     reset() {
       this.screen = 'start'; this.frame = null; this.shots = []; this.state = {}; this.fx = 'normal';
-      this.phase = 'idle'; this.error = ''; this.finalUrl = ''; this.layout = []; this.sel = 0; this.imgCache = {};
+      this.phase = 'idle'; this.error = ''; this.finalUrl = ''; this.layout = []; this.sel = 0; this.imgCache = {}; this.gifUrl = ''; this.showGif = false; for (const k in BURSTS) delete BURSTS[k];
     },
   };
 }

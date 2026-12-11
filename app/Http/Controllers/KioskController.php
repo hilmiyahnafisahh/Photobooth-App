@@ -43,8 +43,11 @@ class KioskController extends Controller
 
     public function finish(Request $request, PhotoSession $session)
     {
-        $data = $request->validate(['final' => 'required|image|mimes:jpg,jpeg,png|max:10240']);
-        $this->svc->finish($session, $data['final']);
+        $data = $request->validate([
+            'final' => 'required|image|mimes:jpg,jpeg,png|max:10240',
+            'gif' => 'nullable|file|mimes:gif|max:20480',
+        ]);
+        $this->svc->finish($session, $data['final'], $data['gif'] ?? null);
 
         // URL publik untuk QR (bisa diakses HP pengunjung), atur PUBLIC_URL di .env
         $base = rtrim(config('app.public_url') ?: url('/'), '/');
@@ -52,6 +55,7 @@ class KioskController extends Controller
         return response()->json([
             'download_url' => $base.'/p/'.$session->token,
             'expires_at' => $session->expires_at->translatedFormat('d M Y'),
+            'qr_dummy' => (bool) config('app.qr_dummy'),
         ]);
     }
 }

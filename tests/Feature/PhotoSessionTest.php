@@ -39,10 +39,10 @@ class PhotoSessionTest extends TestCase
         ]);
     }
 
-    public function test_session_uses_default_countdown_of_10_seconds(): void
+    public function test_session_uses_default_countdown_of_5_seconds(): void
     {
         $res = $this->actingAs($this->op)->postJson('/kiosk/sessions', ['frame_id' => $this->frame->id]);
-        $res->assertOk()->assertJson(['countdown_seconds' => 10, 'total_takes' => 8, 'retake_left' => 3]);
+        $res->assertOk()->assertJson(['countdown_seconds' => 5, 'total_takes' => 8, 'retake_left' => 3]);
     }
 
     public function test_takes_are_capped_by_setting(): void
@@ -74,8 +74,10 @@ class PhotoSessionTest extends TestCase
         foreach (range(1, 7) as $s) {
             $this->take($t, $s);
         }
-        $this->postJson("/kiosk/sessions/$t/finish", $final())->assertOk();
-        $this->get("/p/$t")->assertOk();
+        $gif = UploadedFile::fake()->create('live.gif', 50, 'image/gif');
+        $this->postJson("/kiosk/sessions/$t/finish", $final() + ['gif' => $gif])->assertOk();
+        $this->get("/p/$t")->assertOk()->assertSee('Foto Bergerak');
+        $this->get("/p/$t/gif")->assertOk();
         $this->take($t, 0)->assertStatus(422); // sesi selesai, tidak bisa retake
     }
 

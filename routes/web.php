@@ -14,6 +14,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('throttle:60,1')->group(function () {
     Route::get('/p/{session}', [DownloadController::class, 'show'])->name('download');
     Route::get('/p/{session}/file', [DownloadController::class, 'file'])->name('download.file');
+    Route::get('/p/{session}/gif', [DownloadController::class, 'gif'])->name('download.gif');
 });
 
 // Kiosk: dibuka operator/admin

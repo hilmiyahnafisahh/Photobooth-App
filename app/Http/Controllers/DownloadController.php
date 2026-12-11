@@ -22,4 +22,12 @@ class DownloadController extends Controller
 
         return Storage::disk('public')->download($session->final_path, "expo-capstone-{$session->id}.jpg");
     }
+
+    public function gif(PhotoSession $session)
+    {
+        abort_unless($session->gif_path, 404);
+        abort_if($session->expires_at && $session->expires_at->isPast(), 410);
+
+        return Storage::disk('public')->download($session->gif_path, "expo-capstone-{$session->id}.gif");
+    }
 }

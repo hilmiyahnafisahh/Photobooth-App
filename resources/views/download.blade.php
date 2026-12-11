@@ -11,6 +11,11 @@
     <h1 class="mt-3 text-3xl font-black leading-tight">Fotomu di <span class="text-maroon-700">Expo Capstone 2026</span></h1>
     <img src="{{ asset('storage/'.$session->final_path) }}" class="mt-5 w-full rounded-xl border-[3px] border-maroon-950 shadow-pop">
     <a href="{{ route('download.file', $session) }}" class="btn w-full mt-6 bg-maroon-700 text-cream text-lg py-4">⬇ Download Foto</a>
+    @if ($session->gif_path)
+      <div class="mt-8 flex items-center gap-2"><span class="bg-lime border-[3px] border-maroon-950 rounded-full px-3 py-0.5 text-sm font-black">LIVE</span><span class="font-black text-xl">Foto Bergerak</span></div>
+      <img src="{{ asset('storage/'.$session->gif_path) }}" class="mt-3 w-full rounded-xl border-[3px] border-maroon-950 shadow-pop">
+      <a href="{{ route('download.gif', $session) }}" class="btn w-full mt-6 bg-white text-lg py-4">⬇ Download GIF</a>
+    @endif
     @if ($session->photos->count())
       <details class="mt-5">
         <summary class="font-bold cursor-pointer">Foto per take ({{ $session->photos->count() }})</summary>
