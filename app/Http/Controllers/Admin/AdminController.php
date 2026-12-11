@@ -1,0 +1,129 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Frame;
+use App\Models\Photo;
+use App\Models\PhotoSession;
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+
+class AdminController extends Controller
+{
+    public function dashboard()
+    {
+        $popular = PhotoSession::selectRaw('frame_id, count(*) c')->groupBy('frame_id')->orderByDesc('c')->with('frame')->limit(5)->get();
+
+        return view('admin.dashboard', [
+            'stats' => [
+                'Sesi selesai' => PhotoSession::where('status', 'completed')->count(),
+                'Total foto' => Photo::count(),
+                'Sesi hari ini' => PhotoSession::whereDate('created_at', today())->count(),
+                'Frame aktif' => Frame::where('is_active', true)->count(),
+            ],
+            'popular' => $popular,
+            'recent' => PhotoSession::with('frame')->where('status', 'completed')->latest()->limit(8)->get(),
+        ]);
+    }
+
+    public function frames()
+    {
+        return view('admin.frames', ['frames' => Frame::orderBy('sort_order')->get()]);
+    }
+
+    public function toggleFrame(Frame $frame)
+    {
+        $frame->update(['is_active' => ! $frame->is_active]);
+
+        return back()->with('ok', "Frame \"{$frame->name}\" ".($frame->is_active ? 'diaktifkan' : 'dinonaktifkan').'.');
+    }
+
+    public function storeFrame(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'image' => 'required|image|mimes:png|dimensions:width=1200,height=1800|max:5120',
+            'slots' => 'required|json',
+        ]);
+        $slots = json_decode($data['slots'], true);
+        validator(['slots' => $slots], [
+            'slots' => 'required|array|min:1|max:10',
+            'slots.*.x' => 'required|integer|min:0|max:1200',
+            'slots.*.y' => 'required|integer|min:0|max:1800',
+            'slots.*.w' => 'required|integer|min:10|max:1200',
+            'slots.*.h' => 'required|integer|min:10|max:1800',
+            'slots.*.r' => 'nullable|numeric|between:-45,45',
+        ])->validate();
+
+        $path = $request->file('image')->store('frames-upload', 'public');
+        Frame::create([
+            'name' => $data['name'], 'image_path' => 'storage/'.$path, 'thumbnail_path' => 'storage/'.$path,
+            'slots' => $slots, 'sort_order' => Frame::max('sort_order') + 1,
+        ]);
+
+        return back()->with('ok', 'Frame ditambahkan.');
+    }
+
+    public function settings()
+    {
+        return view('admin.settings', ['s' => Setting::all_()]);
+    }
+
+    public function saveSettings(Request $request)
+    {
+        $data = $request->validate([
+            'countdown_seconds' => 'required|integer|between:3,30',
+            'max_takes' => 'required|integer|between:1,10',
+            'max_retakes' => 'required|integer|between:0,10',
+            'idle_timeout' => 'required|integer|between:15,600',
+            'download_expiry_days' => 'required|integer|between:1,365',
+        ]);
+        foreach ($data as $k => $v) {
+            Setting::updateOrCreate(['key' => $k], ['value' => $v]);
+        }
+
+        return back()->with('ok', 'Pengaturan disimpan.');
+    }
+
+    public function gallery()
+    {
+        return view('admin.gallery', ['sessions' => PhotoSession::with('frame')->where('status', 'completed')->latest()->paginate(24)]);
+    }
+
+    public function destroySession(PhotoSession $session)
+    {
+        Storage::disk('public')->deleteDirectory("sessions/{$session->token}");
+        $session->delete();
+
+        return back()->with('ok', 'Sesi dihapus.');
+    }
+
+    public function users()
+    {
+        return view('admin.users', ['users' => User::orderBy('role')->get()]);
+    }
+
+    public function storeUser(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users',
+            'password' => 'required|min:8',
+        ]);
+        User::create($data + ['role' => 'operator', 'password' => Hash::make($data['password'])]);
+
+        return back()->with('ok', 'Operator ditambahkan.');
+    }
+
+    public function toggleUser(User $user)
+    {
+        abort_if($user->id === auth()->id(), 422, 'Tidak bisa menonaktifkan akun sendiri.');
+        $user->update(['is_active' => ! $user->is_active]);
+
+        return back()->with('ok', 'Status user diperbarui.');
+    }
+}

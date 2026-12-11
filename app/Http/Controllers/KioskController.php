@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Frame;
+use App\Models\PhotoSession;
+use App\Models\Setting;
+use App\Services\PhotoSessionService;
+use Illuminate\Http\Request;
+
+class KioskController extends Controller
+{
+    public function __construct(private PhotoSessionService $svc) {}
+
+    public function index()
+    {
+        $frames = Frame::where('is_active', true)->orderBy('sort_order')->get()->map(fn ($f) => [
+            'id' => $f->id, 'name' => $f->name,
+            'image' => asset($f->image_path), 'thumb' => asset($f->thumbnail_path),
+            'slots' => $f->slots, 'count' => $f->slotCount(),
+        ]);
+
+        return view('kiosk', ['frames' => $frames, 'settings' => Setting::all_()]);
+    }
+
+    public function start(Request $request)
+    {
+        $data = $request->validate(['frame_id' => 'required|exists:frames,id']);
+        $frame = Frame::where('is_active', true)->findOrFail($data['frame_id']);
+
+        return response()->json($this->svc->state($this->svc->start($frame, $request->user()?->id)));
+    }
+
+    public function take(Request $request, PhotoSession $session)
+    {
+        $data = $request->validate([
+            'slot' => 'required|integer|min:0',
+            'photo' => 'required|image|mimes:jpg,jpeg,png|max:8192',
+        ]);
+
+        return response()->json($this->svc->storeTake($session, (int) $data['slot'], $data['photo']));
+    }
+
+    public function finish(Request $request, PhotoSession $session)
+    {
+        $data = $request->validate(['final' => 'required|image|mimes:jpg,jpeg,png|max:10240']);
+        $this->svc->finish($session, $data['final']);
+
+        return response()->json(['download_url' => route('download', $session)]);
+    }
+}

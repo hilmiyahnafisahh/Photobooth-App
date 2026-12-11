@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+@include('partials.head')
+<title>Photobooth · Expo Capstone 2026</title>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body class="bg-maroon-800 text-maroon-950 font-sans min-h-screen overflow-hidden select-none" x-data="booth()" x-init="init()" @pointerdown="poke()">
+
+<!-- background -->
+<div class="fixed inset-0 dots opacity-30 pointer-events-none"></div>
+<div class="fixed top-0 inset-x-0 h-7 checker opacity-90"></div>
+<div class="fixed bottom-0 inset-x-0 h-7 checker opacity-90"></div>
+
+<div class="relative z-10 h-screen p-10 pt-14 pb-14 flex flex-col">
+
+  <!-- ============ START ============ -->
+  <section x-show="screen==='start'" x-cloak class="flex-1 grid lg:grid-cols-[1.2fr_1fr] gap-8">
+    <div class="panel bg-cream p-10 flex flex-col relative overflow-hidden">
+      @include('partials.logo')
+      <div class="relative z-10 flex-1 flex flex-col justify-center">
+        <div class="inline-block self-start -rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-5 py-1 font-script text-4xl shadow-popsm">Welcome</div>
+        <h1 class="mt-5 text-7xl xl:text-8xl font-black leading-[.9] tracking-tight">EXPO<br><span class="text-maroon-700">CAPSTONE</span><br>PROJECT</h1>
+        <p class="mt-4 text-xl font-semibold">Selasa, 15 Desember 2026 · <span class="font-script text-maroon-700">Explore Limits</span></p>
+      </div>
+      <p class="relative z-10 text-xs opacity-60 max-w-[60%]">Foto disimpan untuk dokumentasi acara dan dihapus otomatis setelah masa berlaku link download.</p>
+      <div class="absolute -right-16 -bottom-16 w-48 h-48 rounded-full bg-blush border-[3px] border-maroon-950 z-0"></div>
+      <div class="absolute z-10 right-6 bottom-6 font-mono text-sm rotate-[-8deg] bg-white border-2 border-maroon-950 rounded-lg px-3 py-1">debit = kredit ✓</div>
+    </div>
+    <div class="flex flex-col gap-8">
+      <div class="panel p-8 flex-1 flex flex-col items-center justify-center text-center">
+        <div class="text-8xl">📸</div>
+        <h2 class="mt-4 text-3xl font-black">Siap berfoto?</h2>
+        <p class="mt-2 font-medium opacity-70"><span x-text="settings.countdown_seconds"></span> detik per jepret · maks <span x-text="settings.max_takes"></span> take · <span x-text="settings.max_retakes"></span>x retake</p>
+        <button class="btn mt-8 bg-maroon-700 text-cream text-2xl px-12 py-5" @click="screen='frames'">Mulai Foto →</button>
+      </div>
+      <div class="grid grid-cols-3 gap-4 text-center font-bold">
+        <template x-for="(t,i) in ['Pilih frame','Berpose!','Scan QR']">
+          <div class="panel !rounded-2xl !shadow-popsm py-4"><div class="text-3xl font-black text-maroon-700" x-text="i+1"></div><div x-text="t"></div></div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PILIH FRAME ============ -->
+  <section x-show="screen==='frames'" x-cloak class="flex-1 panel p-8 flex flex-col min-h-0">
+    <header class="flex items-center justify-between gap-6">
+      <button class="btn bg-white w-14 h-14 !p-0 text-2xl" @click="screen='start'">←</button>
+      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">PILIH FRAME</h2>
+      <div class="flex gap-2">
+        <template x-for="f in ['all',4,6,8]">
+          <button class="btn !shadow-popsm px-5 py-2" :class="filter===f?'bg-maroon-950 text-cream':'bg-white'" @click="filter=f" x-text="f==='all'?'Semua':f+' foto'"></button>
+        </template>
+      </div>
+    </header>
+    <div class="mt-6 flex-1 min-h-0 grid grid-cols-[1fr_360px] gap-8">
+      <div class="overflow-y-auto pr-3 grid grid-cols-5 gap-5 content-start">
+        <template x-for="fr in frames.filter(f=>filter==='all'||f.count===filter)" :key="fr.id">
+          <button @click="frame=fr" class="relative rounded-2xl border-[3px] border-maroon-950 bg-blush p-2 transition hover:-translate-y-1"
+                  :class="frame?.id===fr.id ? 'ring-4 ring-lime shadow-pop -translate-y-1' : 'shadow-popsm'">
+            <img :src="fr.thumb" class="w-full rounded-lg bg-white">
+            <span class="absolute top-3 right-3 bg-maroon-950 text-cream text-xs font-bold rounded-full px-2 py-0.5" x-text="fr.count+' foto'"></span>
+          </button>
+        </template>
+      </div>
+      <aside class="rounded-3xl bg-cream border-[3px] border-maroon-950 p-6 flex flex-col">
+        <div class="font-black tracking-widest text-sm">FRAME TERPILIH</div>
+        <div class="flex-1 grid place-items-center mt-4">
+          <template x-if="frame"><img :src="frame.thumb" class="max-h-[46vh] rounded-xl border-[3px] border-maroon-950 shadow-pop bg-white"></template>
+          <template x-if="!frame"><div class="text-center opacity-50 font-semibold">Ketuk salah satu frame</div></template>
+        </div>
+        <div class="mt-4 font-bold text-center" x-text="frame ? frame.name + ' · ' + takeCount(frame) + ' take' : ''"></div>
+        <button class="btn mt-4 bg-maroon-700 text-cream text-xl py-4" :disabled="!frame || busy" @click="startSession()">Lanjut →</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ FOTO ============ -->
+  <section x-show="screen==='shoot'" x-cloak class="flex-1 panel p-8 flex flex-col min-h-0">
+    <header class="flex items-center justify-between">
+      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">TAKE PHOTOS</h2>
+      <div class="flex gap-3 font-bold">
+        <span class="bg-cream border-[3px] border-maroon-950 rounded-full px-5 py-2">📷 <span x-text="frame?.name"></span></span>
+        <span class="bg-lime border-[3px] border-maroon-950 rounded-full px-5 py-2">Sisa retake: <span x-text="state.retake_left"></span></span>
+      </div>
+    </header>
+    <div class="mt-6 flex-1 min-h-0 grid grid-cols-[300px_1fr_300px] gap-8">
+      <div class="flex flex-col min-h-0">
+        <div class="font-black">FOTO KAMU (<span x-text="filled()"></span>/<span x-text="state.total_takes"></span>)</div>
+        <div class="mt-3 grid grid-cols-2 gap-3 overflow-y-auto content-start">
+          <template x-for="(p,i) in shots" :key="i">
+            <div class="aspect-[4/3] rounded-xl border-[3px] border-maroon-950 bg-blush overflow-hidden grid place-items-center font-black text-maroon-700"
+                 :class="current===i && phase!=='idle' ? 'ring-4 ring-lime' : ''">
+              <template x-if="p"><img :src="p" class="w-full h-full object-cover"></template>
+              <template x-if="!p"><span x-text="i+1"></span></template>
+            </div>
+          </template>
+        </div>
+      </div>
+      <div class="relative rounded-3xl border-[3px] border-maroon-950 bg-maroon-950 overflow-hidden grid place-items-center">
+        <video x-ref="video" autoplay playsinline muted class="w-full h-full object-cover -scale-x-100" :style="filterCss()"></video>
+        <div x-show="camError" class="absolute inset-0 grid place-items-center text-cream text-center p-10 font-semibold" x-text="camError"></div>
+        <div x-show="phase==='count'" class="absolute inset-0 grid place-items-center pointer-events-none">
+          <div class="w-48 h-48 rounded-full bg-cream/85 border-[6px] border-maroon-950 grid place-items-center text-8xl font-black" x-text="count"></div>
+        </div>
+        <div x-show="flash" class="absolute inset-0 bg-white"></div>
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-cream border-[3px] border-maroon-950 rounded-full px-6 py-2 font-black"
+             x-text="phase==='idle' ? 'Siap?' : 'Take ' + (current+1) + ' / ' + state.total_takes"></div>
+      </div>
+      <div class="flex flex-col justify-center gap-5 text-center">
+        <div class="font-black text-2xl">SMILE, YOU'RE<br>ON CAMERA!</div>
+        <p class="font-medium opacity-70">Kamera jepret otomatis setelah hitungan <span x-text="state.countdown_seconds"></span> detik. Tunjukkan gaya terbaikmu ✨</p>
+        <button class="btn bg-maroon-700 text-cream text-xl py-4" x-show="phase==='idle'" @click="runSequence()">Mulai Jepret ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEW ============ -->
+  <section x-show="screen==='review'" x-cloak class="flex-1 panel p-8 flex flex-col min-h-0">
+    <header class="flex items-center justify-between">
+      <h2 class="text-4xl font-black text-maroon-700 tracking-tight">REVIEW & EDIT</h2>
+      <span class="bg-lime border-[3px] border-maroon-950 rounded-full px-5 py-2 font-bold">Sisa retake: <span x-text="state.retake_left"></span>/<span x-text="settings.max_retakes"></span></span>
+    </header>
+    <div class="mt-6 flex-1 min-h-0 grid grid-cols-[1fr_380px] gap-8">
+      <div class="grid place-items-center min-h-0 bg-cream rounded-3xl border-[3px] border-maroon-950 p-4">
+        <canvas x-ref="preview" width="1200" height="1800" class="max-h-full max-w-full h-[62vh] w-auto rounded-xl shadow-pop"></canvas>
+      </div>
+      <aside class="flex flex-col gap-5 min-h-0">
+        <div>
+          <div class="font-black tracking-widest text-sm">EFEK FOTO</div>
+          <div class="mt-3 grid grid-cols-3 gap-3">
+            <template x-for="f in filters">
+              <button class="btn !shadow-popsm py-2" :class="fx===f.id?'bg-maroon-950 text-cream':'bg-white'" @click="fx=f.id; compose()" x-text="f.label"></button>
+            </template>
+          </div>
+        </div>
+        <div class="min-h-0 flex flex-col">
+          <div class="font-black tracking-widest text-sm">ULANGI FOTO <span class="font-medium normal-case tracking-normal opacity-60">(ketuk foto)</span></div>
+          <div class="mt-3 grid grid-cols-3 gap-3 overflow-y-auto">
+            <template x-for="(p,i) in shots" :key="i">
+              <button class="relative aspect-[4/3] rounded-xl border-[3px] border-maroon-950 overflow-hidden group" :disabled="state.retake_left<=0 || busy" @click="retake(i)">
+                <img :src="p" class="w-full h-full object-cover">
+                <span class="absolute inset-0 bg-maroon-950/70 text-cream font-bold opacity-0 group-hover:opacity-100 grid place-items-center">↻ Ulangi</span>
+              </button>
+            </template>
+          </div>
+          <p x-show="state.retake_left<=0" class="mt-2 text-sm font-semibold text-maroon-700">Jatah retake sudah habis.</p>
+        </div>
+        <div class="mt-auto">
+          <p x-show="error" class="mb-3 text-sm font-semibold text-maroon-700" x-text="error"></p>
+          <button class="btn w-full bg-maroon-700 text-cream text-xl py-4" :disabled="busy" @click="finish()"><span x-text="busy?'Menyimpan…':'Selesai & Cetak →'"></span></button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ HASIL ============ -->
+  <section x-show="screen==='result'" x-cloak class="flex-1 grid grid-cols-[1fr_1fr] gap-8 min-h-0">
+    <div class="panel bg-cream p-6 grid place-items-center min-h-0">
+      <img :src="finalUrl" class="max-h-[74vh] rounded-xl border-[3px] border-maroon-950 shadow-pop">
+    </div>
+    <div class="panel p-10 flex flex-col items-center justify-center text-center">
+      <div class="-rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-6 py-1 font-script text-4xl shadow-popsm">Yaay!</div>
+      <h2 class="mt-5 text-4xl font-black">SCAN QR CODE</h2>
+      <p class="mt-1 font-medium opacity-70">Scan pakai HP untuk download fotomu</p>
+      <div class="mt-6 p-4 bg-white rounded-2xl border-[3px] border-maroon-950 shadow-pop"><div x-ref="qr"></div></div>
+      <div class="mt-8 flex gap-4">
+        <button class="btn bg-white px-8 py-4 text-lg" @click="printFinal()">🖨️ Cetak</button>
+        <button class="btn bg-maroon-700 text-cream px-8 py-4 text-lg" @click="reset()">Selesai ✓</button>
+      </div>
+      <p class="mt-6 text-sm opacity-60">Kembali ke awal otomatis dalam <span x-text="idleLeft"></span> detik</p>
+    </div>
+  </section>
+
+  <!-- footer -->
+  <div class="absolute bottom-9 right-10 text-cream/80 text-xs font-semibold flex gap-4 items-center">
+    <span>{{ auth()->user()->name }}</span>
+    @if (auth()->user()->isAdmin())<a href="{{ route('admin.dashboard') }}" class="underline">Admin</a>@endif
+    <form method="POST" action="{{ route('logout') }}">@csrf<button class="underline">Keluar</button></form>
+  </div>
+</div>
+
+<script>
+function booth() {
+  return {
+    frames: @json($frames), settings: @json($settings),
+    screen: 'start', filter: 'all', frame: null, state: {}, shots: [], current: 0,
+    phase: 'idle', count: 0, flash: false, busy: false, error: '', camError: '',
+    fx: 'normal', finalUrl: '', idleLeft: 0, idleTimer: null, stream: null,
+    filters: [{id:'normal',label:'Normal',css:'none'},{id:'bw',label:'B&W',css:'grayscale(1) contrast(1.1)'},{id:'warm',label:'Warm',css:'sepia(.35) saturate(1.3)'}],
+    csrf: document.querySelector('meta[name=csrf-token]').content,
+
+    init() {
+      setInterval(() => this.tickIdle(), 1000);
+      this.poke();
+    },
+    poke() { this.idleLeft = this.settings.idle_timeout; },
+    tickIdle() {
+      if (this.screen === 'start' || this.phase !== 'idle' || this.busy) return;
+      if (--this.idleLeft <= 0) this.reset();
+    },
+    takeCount(f) { return Math.min(f.count, this.settings.max_takes); },
+    filled() { return this.shots.filter(Boolean).length; },
+    filterCss() { return 'filter:' + this.filters.find(f => f.id === this.fx).css; },
+
+    async api(url, body) {
+      const r = await fetch(url, { method: 'POST', body, headers: { 'X-CSRF-TOKEN': this.csrf, 'Accept': 'application/json' } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(Object.values(j.errors || {})[0]?.[0] || j.message || 'Terjadi kesalahan');
+      return j;
+    },
+
+    async startSession() {
+      this.busy = true; this.error = '';
+      try {
+        const fd = new FormData(); fd.append('frame_id', this.frame.id);
+        this.state = await this.api('{{ route('kiosk.start') }}', fd);
+        this.shots = Array(this.state.total_takes).fill(null);
+        this.current = 0; this.phase = 'idle'; this.screen = 'shoot';
+        await this.openCamera();
+      } catch (e) { alert(e.message); } finally { this.busy = false; }
+    },
+
+    async openCamera() {
+      this.camError = '';
+      try {
+        if (!this.stream) this.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+        this.$refs.video.srcObject = this.stream;
+      } catch (e) {
+        this.camError = 'Kamera tidak bisa dibuka. Pastikan izin kamera diberikan dan web dibuka lewat HTTPS / localhost.';
+      }
+    },
+
+    sleep(ms) { return new Promise(r => setTimeout(r, ms)); },
+    beep(f = 880, d = .12) {
+      try { const a = this._ac ||= new AudioContext(), o = a.createOscillator(), g = a.createGain();
+        o.frequency.value = f; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); o.stop(a.currentTime + d); } catch {}
+    },
+
+    async countdown() {
+      this.phase = 'count';
+      for (this.count = this.state.countdown_seconds; this.count > 0; this.count--) {
+        if (this.count <= 3) this.beep();
+        await this.sleep(1000);
+      }
+      this.beep(1400, .25); this.flash = true; await this.sleep(140); this.flash = false;
+    },
+
+    capture(slot) {
+      const v = this.$refs.video, s = this.frame.slots[slot], ratio = s.w / s.h;
+      const vw = v.videoWidth || 1280, vh = v.videoHeight || 720;
+      let sw = vw, sh = vw / ratio; if (sh > vh) { sh = vh; sw = vh * ratio; }
+      const c = document.createElement('canvas'); c.width = Math.round(s.w * 1.5); c.height = Math.round(s.h * 1.5);
+      const x = c.getContext('2d'); x.translate(c.width, 0); x.scale(-1, 1);
+      x.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', .92);
+    },
+
+    async upload(slot, dataUrl) {
+      const fd = new FormData(); fd.append('slot', slot);
+      fd.append('photo', await (await fetch(dataUrl)).blob(), 'take.jpg');
+      this.state = await this.api(`/kiosk/sessions/${this.state.token}/take`, fd);
+    },
+
+    async runSequence() {
+      try {
+        for (let i = 0; i < this.shots.length; i++) {
+          if (this.shots[i]) continue;
+          this.current = i;
+          await this.countdown();
+          const img = this.capture(i);
+          this.shots[i] = img; this.phase = 'saving';
+          await this.upload(i, img);
+          await this.sleep(700);
+        }
+        this.phase = 'idle'; this.screen = 'review';
+        this.$nextTick(() => this.compose());
+      } catch (e) { this.phase = 'idle'; alert(e.message); }
+    },
+
+    async retake(i) {
+      if (this.state.retake_left <= 0) return;
+      this.error = ''; this.current = i; this.screen = 'shoot';
+      try {
+        await this.countdown();
+        const img = this.capture(i);
+        await this.upload(i, img);
+        this.shots[i] = img;
+      } catch (e) { this.error = e.message; }
+      this.phase = 'idle'; this.screen = 'review';
+      this.$nextTick(() => this.compose());
+    },
+
+    loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); },
+
+    async compose() {
+      const c = this.$refs.preview, x = c.getContext('2d');
+      x.clearRect(0, 0, 1200, 1800); x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 1800);
+      const css = this.filters.find(f => f.id === this.fx).css;
+      for (let i = 0; i < this.shots.length; i++) {
+        const s = this.frame.slots[i], img = await this.loadImg(this.shots[i]);
+        x.save(); x.translate(s.x + s.w / 2, s.y + s.h / 2); x.rotate((s.r || 0) * Math.PI / 180);
+        x.filter = css; x.drawImage(img, -s.w / 2 - 2, -s.h / 2 - 2, s.w + 4, s.h + 4); x.restore();
+      }
+      x.filter = 'none';
+      x.drawImage(await this.loadImg(this.frame.image), 0, 0, 1200, 1800);
+    },
+
+    async finish() {
+      this.busy = true; this.error = '';
+      try {
+        await this.compose();
+        const blob = await new Promise(r => this.$refs.preview.toBlob(r, 'image/jpeg', .93));
+        const fd = new FormData(); fd.append('final', blob, 'final.jpg');
+        const res = await this.api(`/kiosk/sessions/${this.state.token}/finish`, fd);
+        this.finalUrl = URL.createObjectURL(blob);
+        this.screen = 'result'; this.poke();
+        this.$nextTick(() => { this.$refs.qr.innerHTML = ''; new QRCode(this.$refs.qr, { text: res.download_url, width: 220, height: 220, colorDark: '#380404' }); });
+      } catch (e) { this.error = e.message; } finally { this.busy = false; }
+    },
+
+    printFinal() {
+      const w = window.open('', '_blank');
+      w.document.write(`<html><head><style>@page{size:4in 6in;margin:0}html,body{margin:0}img{width:4in;height:6in;display:block}</style></head><body><img src="${this.finalUrl}" onload="window.print();setTimeout(()=>window.close(),500)"></body></html>`);
+      w.document.close();
+    },
+
+    reset() {
+      this.screen = 'start'; this.frame = null; this.shots = []; this.state = {}; this.fx = 'normal';
+      this.phase = 'idle'; this.error = ''; this.finalUrl = '';
+    },
+  };
+}
+</script>
+</body>
+</html>

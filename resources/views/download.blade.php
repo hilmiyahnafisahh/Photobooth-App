@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>@include('partials.head')<title>Fotomu · Expo Capstone 2026</title></head>
+<body class="bg-maroon-800 font-sans min-h-screen text-maroon-950">
+<div class="fixed inset-0 dots opacity-30"></div>
+<div class="relative max-w-md mx-auto p-5 pb-12">
+  <div class="h-5 checker rounded-full mb-5"></div>
+  <div class="panel bg-cream p-6">
+    @include('partials.logo')
+    <div class="mt-5 -rotate-2 inline-block bg-lime border-[3px] border-maroon-950 rounded-xl px-4 font-script text-3xl shadow-popsm">Thank you!</div>
+    <h1 class="mt-3 text-3xl font-black leading-tight">Fotomu di <span class="text-maroon-700">Expo Capstone 2026</span></h1>
+    <img src="{{ asset('storage/'.$session->final_path) }}" class="mt-5 w-full rounded-xl border-[3px] border-maroon-950 shadow-pop">
+    <a href="{{ route('download.file', $session) }}" class="btn w-full mt-6 bg-maroon-700 text-cream text-lg py-4">⬇ Download Foto</a>
+    @if ($session->photos->count())
+      <details class="mt-5">
+        <summary class="font-bold cursor-pointer">Foto per take ({{ $session->photos->count() }})</summary>
+        <div class="mt-3 grid grid-cols-2 gap-3">
+          @foreach ($session->photos as $p)
+            <a href="{{ asset('storage/'.$p->path) }}" download><img src="{{ asset('storage/'.$p->path) }}" class="rounded-lg border-2 border-maroon-950"></a>
+          @endforeach
+        </div>
+      </details>
+    @endif
+    <p class="mt-6 text-xs opacity-60">Link berlaku sampai {{ $session->expires_at?->translatedFormat('d M Y') }}. Bagikan dengan #ExpoCapstone2026 · @d3sia_telkomuniversity</p>
+  </div>
+</div>
+</body>
+</html>

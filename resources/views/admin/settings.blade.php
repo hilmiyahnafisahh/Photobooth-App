@@ -1,0 +1,21 @@
+@extends('admin.layout')
+@section('title', 'Pengaturan Sesi')
+@section('content')
+<form method="POST" action="{{ route('admin.settings.save') }}" class="panel p-8 max-w-2xl space-y-6">
+  @csrf @method('PUT')
+  @foreach ([
+    'countdown_seconds' => ['Durasi countdown per take (detik)', 3, 30],
+    'max_takes' => ['Maksimal take per sesi', 1, 10],
+    'max_retakes' => ['Maksimal retake per sesi', 0, 10],
+    'idle_timeout' => ['Reset otomatis saat idle (detik)', 15, 600],
+    'download_expiry_days' => ['Masa berlaku link download (hari)', 1, 365],
+  ] as $k => [$label, $min, $max])
+    <div class="grid grid-cols-[1fr_140px] items-center gap-6">
+      <label class="font-bold">{{ $label }}<span class="block text-xs font-medium opacity-60">{{ $min }}–{{ $max }}</span></label>
+      <input type="number" name="{{ $k }}" min="{{ $min }}" max="{{ $max }}" value="{{ old($k, $s[$k]) }}" class="rounded-xl border-[3px] border-maroon-950 px-4 py-2 text-xl font-black text-center">
+    </div>
+  @endforeach
+  <p class="text-sm opacity-70">Perubahan berlaku untuk sesi baru. Sesi yang sedang berjalan memakai pengaturan saat sesi dimulai.</p>
+  <button class="btn bg-maroon-700 text-cream px-8 py-3">Simpan</button>
+</form>
+@endsection
