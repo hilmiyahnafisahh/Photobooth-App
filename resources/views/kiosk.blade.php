@@ -164,6 +164,7 @@
       <div class="-rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-6 py-1 font-script text-4xl shadow-popsm">Yaay!</div>
       <h2 class="mt-5 text-4xl font-black">SCAN QR CODE</h2>
       <p class="mt-1 font-medium opacity-70">Scan pakai HP untuk download fotomu</p>
+      <p class="mt-1 text-sm font-bold text-maroon-700">QR khusus sesi ini · berlaku sampai <span x-text="expiresAt"></span></p>
       <div class="mt-6 p-4 bg-white rounded-2xl border-[3px] border-maroon-950 shadow-pop"><div x-ref="qr"></div></div>
       <div class="mt-8 flex gap-4">
         <button class="btn bg-white px-8 py-4 text-lg" @click="printFinal()">🖨️ Cetak</button>
@@ -187,7 +188,7 @@ function booth() {
     frames: @json($frames), settings: @json($settings),
     screen: 'start', filter: 'all', frame: null, state: {}, shots: [], current: 0,
     phase: 'idle', count: 0, flash: false, busy: false, error: '', camError: '',
-    fx: 'normal', finalUrl: '', idleLeft: 0, idleTimer: null, stream: null,
+    fx: 'normal', finalUrl: '', expiresAt: '', idleLeft: 0, idleTimer: null, stream: null,
     filters: [{id:'normal',label:'Normal',css:'none'},{id:'bw',label:'B&W',css:'grayscale(1) contrast(1.1)'},{id:'warm',label:'Warm',css:'sepia(.35) saturate(1.3)'}],
     csrf: document.querySelector('meta[name=csrf-token]').content,
 
@@ -314,7 +315,7 @@ function booth() {
         const blob = await new Promise(r => this.$refs.preview.toBlob(r, 'image/jpeg', .93));
         const fd = new FormData(); fd.append('final', blob, 'final.jpg');
         const res = await this.api(`/kiosk/sessions/${this.state.token}/finish`, fd);
-        this.finalUrl = URL.createObjectURL(blob);
+        this.finalUrl = URL.createObjectURL(blob); this.expiresAt = res.expires_at;
         this.screen = 'result'; this.poke();
         this.$nextTick(() => { this.$refs.qr.innerHTML = ''; new QRCode(this.$refs.qr, { text: res.download_url, width: 220, height: 220, colorDark: '#380404' }); });
       } catch (e) { this.error = e.message; } finally { this.busy = false; }

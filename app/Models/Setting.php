@@ -17,7 +17,7 @@ class Setting extends Model
         'max_takes' => 10,
         'max_retakes' => 4,
         'idle_timeout' => 60,
-        'download_expiry_days' => 30,
+        'download_expiry_days' => 7,
     ];
 
     public static function get(string $key): int

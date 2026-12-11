@@ -100,4 +100,23 @@ class PhotoSessionTest extends TestCase
         $this->actingAs($admin)->put('/admin/settings', ['countdown_seconds' => 10, 'max_takes' => 11, 'max_retakes' => 4, 'idle_timeout' => 60, 'download_expiry_days' => 30])
             ->assertSessionHasErrors('max_takes');
     }
+
+    public function test_each_session_gets_own_qr_link_valid_7_days(): void
+    {
+        config(['app.public_url' => 'http://10.0.0.5:8000']);
+        $tokens = [];
+        foreach ([1, 2] as $_) {
+            $t = $this->start();
+            foreach (range(0, 3) as $s) {
+                $this->take($t, $s);
+            }
+            $res = $this->postJson("/kiosk/sessions/$t/finish", ['final' => UploadedFile::fake()->image('f.jpg', 1200, 1800)]);
+            $res->assertOk()->assertJson(['download_url' => "http://10.0.0.5:8000/p/$t"]);
+            $tokens[] = $t;
+            $this->assertTrue(PhotoSession::where('token', $t)->first()->expires_at->between(now()->addDays(7)->subMinute(), now()->addDays(7)->addMinute()));
+        }
+        $this->assertNotSame($tokens[0], $tokens[1]);
+        $this->travel(8)->days();
+        $this->get("/p/{$tokens[0]}")->assertStatus(410);
+    }
 }

@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Alamat yang dibuka HP pengunjung saat scan QR (mis. http://192.168.1.10:8000 atau https://domain)
+    'public_url' => env('PUBLIC_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
