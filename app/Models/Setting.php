@@ -13,9 +13,10 @@ class Setting extends Model
     protected $fillable = ['key', 'value'];
 
     public const DEFAULTS = [
-        'countdown_seconds' => 5,
-        'max_takes' => 8,
-        'max_retakes' => 3,
+        'countdown_seconds' => 3,
+        'extra_takes' => 2,
+        'max_retakes' => 2,
+        'live_enabled' => 1,
         'idle_timeout' => 60,
         'download_expiry_days' => 7,
     ];

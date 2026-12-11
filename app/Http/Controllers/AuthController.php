@@ -21,7 +21,8 @@ class AuthController extends Controller
         }
         $request->session()->regenerate();
 
-        return redirect()->intended(Auth::user()->isAdmin() ? route('admin.dashboard') : route('kiosk'));
+        // Admin selalu ke dashboard; operator ke kiosk foto
+        return Auth::user()->isAdmin() ? redirect()->route('admin.dashboard') : redirect()->intended(route('kiosk'));
     }
 
     public function logout(Request $request)

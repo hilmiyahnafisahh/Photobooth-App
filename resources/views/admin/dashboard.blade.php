@@ -1,6 +1,11 @@
 @extends('admin.layout')
 @section('title', 'Dashboard')
 @section('content')
+<div class="panel p-6 mb-8 flex items-center gap-4" style="border-left:12px solid {{ $active?->accent() ?? '#999' }}">
+  <div class="flex-1"><div class="text-sm font-bold opacity-60">Tampil di kiosk sekarang</div>
+    <div class="text-3xl font-black">{{ $active?->name ?? 'Belum ada kegiatan aktif' }}</div></div>
+  <a href="{{ route('admin.events') }}" class="btn bg-lime px-5 py-2">Kelola Kegiatan</a>
+</div>
 <div class="grid grid-cols-4 gap-6">
   @foreach ($stats as $label => $val)
     <div class="panel p-6"><div class="text-sm font-bold opacity-60">{{ $label }}</div><div class="text-5xl font-black mt-2 text-maroon-700">{{ $val }}</div></div>
@@ -23,5 +28,11 @@
       @empty <p class="opacity-60 col-span-4">Belum ada foto.</p> @endforelse
     </div>
   </div>
+</div>
+<div class="panel p-6 mt-8">
+  <h2 class="font-black text-xl">Per kegiatan</h2>
+  <table class="mt-4 w-full text-left"><tr class="text-sm opacity-60"><th>Kegiatan</th><th>Status</th><th class="text-right">Sesi selesai</th></tr>
+    @foreach ($perEvent as $e)<tr class="border-t-2 border-maroon-950/10"><td class="py-2 font-semibold"><a class="underline" href="{{ route('admin.gallery', ['event' => $e->id]) }}">{{ $e->name }}</a></td><td>{{ $e->is_active ? '● Tampil' : 'Off' }}</td><td class="text-right font-black">{{ $e->sessions_count }}</td></tr>@endforeach
+  </table>
 </div>
 @endsection

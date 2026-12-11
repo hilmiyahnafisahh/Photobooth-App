@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Event;
+use App\Models\EventCategory;
 use App\Models\Frame;
 use App\Models\PhotoSession;
 use App\Models\Setting;
@@ -17,6 +19,7 @@ class PhotoSessionTest extends TestCase
 
     private User $op;
     private Frame $frame;
+    private Event $event;
 
     protected function setUp(): void
     {
@@ -25,6 +28,27 @@ class PhotoSessionTest extends TestCase
         $this->op = User::factory()->create(['role' => 'operator']);
         $this->frame = Frame::create(['name' => 'Test', 'image_path' => 'f.png', 'thumbnail_path' => 'f.png',
             'slots' => array_fill(0, 4, ['x' => 0, 'y' => 0, 'w' => 100, 'h' => 100, 'r' => 0])]);
+        $this->event = Event::active(); // dibuat oleh migrasi data (Expo Capstone Project 2026)
+        $this->event->frames()->attach($this->frame->id, ['is_visible' => true, 'sort_order' => 0]);
+    }
+
+    private function frameWith(int $slots): Frame
+    {
+        $f = Frame::create(['name' => "F$slots", 'image_path' => 'f.png', 'thumbnail_path' => 'f.png',
+            'slots' => array_fill(0, $slots, ['x' => 0, 'y' => 0, 'w' => 100, 'h' => 100, 'r' => 0])]);
+        $this->event->frames()->attach($f->id, ['is_visible' => true, 'sort_order' => $slots]);
+
+        return $f;
+    }
+
+    private function newEvent(string $name, bool $withFrame = true): Event
+    {
+        $e = Event::create(['event_category_id' => EventCategory::first()->id, 'name' => $name, 'slug' => \Illuminate\Support\Str::slug($name)]);
+        if ($withFrame) {
+            $e->frames()->attach($this->frame->id, ['is_visible' => true, 'sort_order' => 0]);
+        }
+
+        return $e;
     }
 
     private function start(): string
@@ -39,29 +63,40 @@ class PhotoSessionTest extends TestCase
         ]);
     }
 
-    public function test_session_uses_default_countdown_of_5_seconds(): void
+    public function test_session_uses_default_countdown_of_3_seconds(): void
     {
         $this->actingAs($this->op)->postJson('/kiosk/sessions', ['frame_id' => $this->frame->id])->assertJsonValidationErrors('visitor_name');
         $this->actingAs($this->op)->postJson('/kiosk/sessions', ['frame_id' => $this->frame->id, 'visitor_name' => '<script>'])->assertJsonValidationErrors('visitor_name');
         $res = $this->actingAs($this->op)->postJson('/kiosk/sessions', ['frame_id' => $this->frame->id, 'visitor_name' => '  Siti   Aisyah ']);
-        $res->assertOk()->assertJson(['visitor_name' => 'Siti Aisyah', 'countdown_seconds' => 5, 'total_takes' => 8, 'retake_left' => 3]);
+        $res->assertOk()->assertJson(['visitor_name' => 'Siti Aisyah', 'countdown_seconds' => 3, 'total_takes' => 6, 'retake_left' => 2]);
     }
 
-    public function test_takes_are_capped_by_setting(): void
+    public function test_takes_are_slots_plus_two(): void
     {
-        Setting::updateOrCreate(['key' => 'max_takes'], ['value' => 5]);
+        foreach ([4 => 6, 6 => 8, 8 => 10] as $slots => $takes) {
+            $f = $slots === 4 ? $this->frame : $this->frameWith($slots);
+            $this->actingAs($this->op)->postJson('/kiosk/sessions', ['frame_id' => $f->id, 'visitor_name' => 'Budi'])
+                ->assertOk()->assertJson(['total_takes' => $takes]);
+        }
         $t = $this->start();
-        foreach (range(0, 4) as $i) {
+        foreach (range(0, 5) as $i) {
             $this->take($t, $i)->assertOk();
         }
-        $this->take($t, 5)->assertStatus(422);
+        $this->take($t, 6)->assertStatus(422);
     }
 
-    public function test_retake_limited_to_three(): void
+    public function test_event_overrides_global_rules(): void
+    {
+        $this->event->update(['countdown_seconds' => 5, 'extra_takes' => 0, 'max_retakes' => 1]);
+        $this->actingAs($this->op)->postJson('/kiosk/sessions', ['frame_id' => $this->frame->id, 'visitor_name' => 'Budi'])
+            ->assertJson(['countdown_seconds' => 5, 'total_takes' => 4, 'retake_left' => 1]);
+    }
+
+    public function test_retake_limited_to_two(): void
     {
         $t = $this->start();
         $this->take($t, 0)->assertOk();
-        foreach (range(1, 3) as $i) {
+        foreach (range(1, 2) as $i) {
             $this->take($t, 0)->assertOk()->assertJson(['retake_used' => $i]);
         }
         $this->take($t, 0)->assertStatus(422)->assertJsonValidationErrors('retake');
@@ -73,13 +108,16 @@ class PhotoSessionTest extends TestCase
         $final = fn () => ['final' => UploadedFile::fake()->image('f.jpg', 1200, 1800)];
         $this->take($t, 0);
         $this->postJson("/kiosk/sessions/$t/finish", $final())->assertStatus(422);
-        foreach (range(1, 7) as $s) {
+        foreach (range(1, 5) as $s) {
             $this->take($t, $s);
         }
         $gif = UploadedFile::fake()->create('live.gif', 50, 'image/gif');
-        $this->postJson("/kiosk/sessions/$t/finish", $final() + ['gif' => $gif])->assertOk();
-        $this->get("/p/$t")->assertOk()->assertSee('Foto Bergerak')->assertSee('Budi Santoso');
+        $live = UploadedFile::fake()->create('live.webm', 200, 'video/webm');
+        $this->postJson("/kiosk/sessions/$t/finish", $final() + ['gif' => $gif, 'live' => $live])->assertOk();
+        $this->get("/p/$t")->assertOk()->assertSee('Foto Bergerak')->assertSee('Live Photo')->assertSee('Budi Santoso')->assertSee('Expo Capstone Project 2026');
         $this->get("/p/$t/gif")->assertOk();
+        $this->get("/p/$t/live")->assertOk();
+        $this->assertStringEndsWith('live.webm', PhotoSession::where('token', $t)->value('live_path'));
         $this->take($t, 0)->assertStatus(422); // sesi selesai, tidak bisa retake
     }
 
@@ -102,8 +140,8 @@ class PhotoSessionTest extends TestCase
     public function test_settings_validation(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $this->actingAs($admin)->put('/admin/settings', ['countdown_seconds' => 10, 'max_takes' => 11, 'max_retakes' => 4, 'idle_timeout' => 60, 'download_expiry_days' => 30])
-            ->assertSessionHasErrors('max_takes');
+        $this->actingAs($admin)->put('/admin/settings', ['countdown_seconds' => 3, 'extra_takes' => 5, 'max_retakes' => 2, 'live_enabled' => 1, 'idle_timeout' => 60, 'download_expiry_days' => 30])
+            ->assertSessionHasErrors('extra_takes');
     }
 
     public function test_each_session_gets_own_qr_link_valid_7_days(): void
@@ -112,7 +150,7 @@ class PhotoSessionTest extends TestCase
         $tokens = [];
         foreach ([1, 2] as $_) {
             $t = $this->start();
-            foreach (range(0, 7) as $s) {
+            foreach (range(0, 5) as $s) {
                 $this->take($t, $s);
             }
             $res = $this->postJson("/kiosk/sessions/$t/finish", ['final' => UploadedFile::fake()->image('f.jpg', 1200, 1800)]);
@@ -123,5 +161,125 @@ class PhotoSessionTest extends TestCase
         $this->assertNotSame($tokens[0], $tokens[1]);
         $this->travel(8)->days();
         $this->get("/p/{$tokens[0]}")->assertStatus(410);
+    }
+
+    public function test_finish_without_live_still_works(): void
+    {
+        $t = $this->start();
+        foreach (range(0, 5) as $s) {
+            $this->take($t, $s);
+        }
+        $this->postJson("/kiosk/sessions/$t/finish", ['final' => UploadedFile::fake()->image('f.jpg', 1200, 1800)])->assertOk();
+        $this->get("/p/$t/live")->assertNotFound();
+    }
+
+    public function test_only_one_event_active_and_old_qr_keeps_working(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $t = $this->start();
+        foreach (range(0, 5) as $s) {
+            $this->take($t, $s);
+        }
+        $this->postJson("/kiosk/sessions/$t/finish", ['final' => UploadedFile::fake()->image('f.jpg', 1200, 1800)]);
+
+        $b = $this->newEvent('Campus Visit 2027');
+        $this->actingAs($admin)->post("/admin/events/{$b->id}/activate")->assertSessionHasNoErrors();
+        $this->assertSame(1, Event::where('is_active', true)->count());
+        $this->assertTrue($b->fresh()->is_active);
+        $this->assertFalse($this->event->fresh()->is_active);
+
+        // QR kegiatan lama tetap jalan dan tetap menampilkan nama kegiatan lama
+        $this->get("/p/$t")->assertOk()->assertSee('Expo Capstone Project 2026');
+        // kiosk sekarang mengikuti kegiatan baru
+        $this->actingAs($this->op)->getJson('/kiosk/active-event')->assertJsonPath('event.name', 'Campus Visit 2027');
+        // kegiatan lama bisa diaktifkan lagi
+        $this->actingAs($admin)->post("/admin/events/{$this->event->id}/activate");
+        $this->assertTrue($this->event->fresh()->is_active);
+        $this->assertFalse($b->fresh()->is_active);
+    }
+
+    public function test_event_without_visible_frame_cannot_be_activated(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $empty = $this->newEvent('Kosong', false);
+        $this->actingAs($admin)->post("/admin/events/{$empty->id}/activate")->assertSessionHasErrors('event');
+        $this->assertFalse($empty->fresh()->is_active);
+    }
+
+    public function test_kiosk_only_shows_visible_active_frames_in_order(): void
+    {
+        $hidden = $this->frameWith(6);
+        $this->event->frames()->updateExistingPivot($hidden->id, ['is_visible' => false]);
+        $off = $this->frameWith(8);
+        $off->update(['is_active' => false]);
+        $res = $this->actingAs($this->op)->getJson('/kiosk/active-event')->assertOk();
+        $this->assertSame([$this->frame->id], array_column($res->json('frames'), 'id'));
+        $this->assertSame(6, $res->json('frames.0.takes'));
+        // frame tersembunyi tidak bisa dipakai memulai sesi
+        $this->postJson('/kiosk/sessions', ['frame_id' => $hidden->id, 'visitor_name' => 'Budi'])->assertJsonValidationErrors('frame_id');
+    }
+
+    public function test_operator_cannot_manage_events(): void
+    {
+        $this->actingAs($this->op)->get('/admin/events')->assertForbidden();
+        $this->actingAs($this->op)->post("/admin/events/{$this->event->id}/activate")->assertForbidden();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/admin/events')->assertOk()->assertSee('Expo Capstone Project 2026');
+        $this->actingAs($admin)->get("/admin/events/{$this->event->id}")->assertOk();
+        $this->actingAs($admin)->get('/admin')->assertOk();
+        $this->actingAs($admin)->get('/admin/gallery?event='.$this->event->id)->assertOk();
+    }
+
+    public function test_admin_can_download_event_zip(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get("/admin/events/{$this->event->id}/zip")->assertSessionHasErrors('event');
+        $t = $this->start();
+        foreach (range(0, 5) as $s) {
+            $this->take($t, $s);
+        }
+        $this->postJson("/kiosk/sessions/$t/finish", ['final' => UploadedFile::fake()->image('f.jpg', 1200, 1800),
+            'live' => UploadedFile::fake()->create('live.mp4', 100, 'video/mp4')]);
+        $res = $this->actingAs($admin)->get("/admin/events/{$this->event->id}/zip")->assertOk();
+        $zip = new \ZipArchive;
+        $zip->open($res->baseResponse->getFile()->getPathname());
+        $names = array_map(fn ($i) => $zip->getNameIndex($i), range(0, $zip->numFiles - 1));
+        $this->assertContains('0001-budi-santoso/foto.jpg', $names);
+        $this->assertContains('0001-budi-santoso/live.mp4', $names);
+    }
+
+    public function test_category_in_use_cannot_be_deleted(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $used = EventCategory::first();
+        $this->actingAs($admin)->delete("/admin/categories/{$used->id}")->assertSessionHasErrors('event');
+        $free = EventCategory::create(['name' => 'Wisuda', 'accent_color' => '#123456']);
+        $this->actingAs($admin)->delete("/admin/categories/{$free->id}")->assertSessionHasNoErrors();
+        $this->assertNull(EventCategory::find($free->id));
+    }
+
+    public function test_fresh_install_seeder_puts_all_frames_in_active_event(): void
+    {
+        $this->seed();
+        $expo = count(json_decode(file_get_contents(database_path('frames.json')), true));
+        // +1 = frame uji dari setUp yang sudah ada di kegiatan Expo
+        $this->assertSame($expo + 1, Event::active()->visibleFrames()->count());
+        $this->assertSame(1, Event::where('is_active', true)->count());
+        $cv = Event::where('slug', 'campus-visit-d3-digital-accounting')->first();
+        $this->assertFalse($cv->is_active);
+        $this->assertSame(14, $cv->visibleFrames()->count());
+    }
+
+    public function test_admin_home_is_dashboard_not_kiosk(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'password' => bcrypt('rahasia123')]);
+        $this->get('/'); // simpan intended URL ke kiosk
+        $this->post('/login', ['email' => $admin->email, 'password' => 'rahasia123'])->assertRedirect('/admin');
+        $this->actingAs($admin)->get('/')->assertRedirect('/admin');
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertDontSee('Buka Kiosk');
+        auth()->logout();
+        $op = User::factory()->create(['role' => 'operator', 'password' => bcrypt('rahasia123')]);
+        $this->post('/login', ['email' => $op->email, 'password' => 'rahasia123'])->assertRedirect('/');
+        $this->actingAs($op)->get('/')->assertOk()->assertDontSee('>Admin</a>', false);
     }
 }

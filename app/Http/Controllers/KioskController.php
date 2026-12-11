@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Frame;
 use App\Models\PhotoSession;
 use App\Models\Setting;
@@ -14,13 +15,47 @@ class KioskController extends Controller
 
     public function index()
     {
-        $frames = Frame::where('is_active', true)->orderBy('sort_order')->get()->map(fn ($f) => [
+        // Admin tidak memakai tampilan kiosk; halaman utamanya dashboard
+        if (auth()->user()->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('kiosk', ['payload' => $this->payload()]);
+    }
+
+    /** Dipolling kiosk untuk berganti kegiatan otomatis. */
+    public function activeEvent()
+    {
+        return response()->json($this->payload());
+    }
+
+    private function payload(): array
+    {
+        $event = Event::active();
+        if (! $event) {
+            return ['event' => null, 'frames' => [], 'rules' => Setting::all_(), 'version' => 'none'];
+        }
+        $event->load('category');
+        $rules = $event->rules();
+        $frames = $event->visibleFrames()->get()->map(fn ($f) => [
             'id' => $f->id, 'name' => $f->name,
             'image' => asset($f->image_path), 'thumb' => asset($f->thumbnail_path),
             'slots' => $f->slots, 'count' => $f->slotCount(),
-        ]);
+            'takes' => Event::totalTakes($f->slotCount(), $rules['extra_takes']),
+        ])->values();
 
-        return view('kiosk', ['frames' => $frames, 'settings' => Setting::all_()]);
+        return [
+            'event' => [
+                'id' => $event->id, 'name' => $event->name, 'tagline' => $event->tagline,
+                'date_text' => $event->date_text, 'location' => $event->location, 'hashtag' => $event->hashtag,
+                'category' => $event->category?->name, 'icon' => $event->category?->icon,
+                'accent' => $event->accent(), 'banner' => $event->banner_path ? asset('storage/'.$event->banner_path) : null,
+            ],
+            'frames' => $frames,
+            'rules' => $rules,
+            // berubah bila kegiatan / frame / aturan berubah → kiosk memuat ulang data
+            'version' => md5(json_encode([$event->id, $event->updated_at, $frames->pluck('id'), $rules])),
+        ];
     }
 
     public function start(Request $request)
@@ -32,9 +67,14 @@ class KioskController extends Controller
             'visitor_name.required' => 'Nama wajib diisi.',
             'visitor_name.regex' => 'Nama hanya boleh huruf, angka, spasi, dan tanda . , \' & -',
         ]);
-        $frame = Frame::where('is_active', true)->findOrFail($data['frame_id']);
+        $event = Event::active();
+        abort_unless($event, 409, 'Belum ada kegiatan aktif.');
+        $frame = $event->visibleFrames()->where('frames.id', $data['frame_id'])->first();
+        if (! $frame) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['frame_id' => 'Frame tidak tersedia di kegiatan ini.']);
+        }
 
-        return response()->json($this->svc->state($this->svc->start($frame, $request->user()?->id, trim(preg_replace('/\s+/', ' ', $data['visitor_name'])))));
+        return response()->json($this->svc->state($this->svc->start($event, $frame, $request->user()?->id, trim(preg_replace('/\s+/', ' ', $data['visitor_name'])))));
     }
 
     public function take(Request $request, PhotoSession $session)
@@ -52,8 +92,9 @@ class KioskController extends Controller
         $data = $request->validate([
             'final' => 'required|image|mimes:jpg,jpeg,png|max:10240',
             'gif' => 'nullable|file|mimes:gif|max:20480',
+            'live' => 'nullable|file|mimetypes:video/webm,video/mp4,application/octet-stream|max:30720',
         ]);
-        $this->svc->finish($session, $data['final'], $data['gif'] ?? null);
+        $this->svc->finish($session, $data['final'], $data['gif'] ?? null, $data['live'] ?? null);
 
         // URL publik untuk QR (bisa diakses HP pengunjung), atur PUBLIC_URL di .env
         $base = rtrim(config('app.public_url') ?: url('/'), '/');

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\KioskController;
@@ -15,11 +16,13 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::get('/p/{session}', [DownloadController::class, 'show'])->name('download');
     Route::get('/p/{session}/file', [DownloadController::class, 'file'])->name('download.file');
     Route::get('/p/{session}/gif', [DownloadController::class, 'gif'])->name('download.gif');
+    Route::get('/p/{session}/live', [DownloadController::class, 'live'])->name('download.live');
 });
 
 // Kiosk: dibuka operator/admin
 Route::middleware('auth')->group(function () {
     Route::get('/', [KioskController::class, 'index'])->name('kiosk');
+    Route::get('/kiosk/active-event', [KioskController::class, 'activeEvent'])->name('kiosk.active');
     Route::post('/kiosk/sessions', [KioskController::class, 'start'])->name('kiosk.start');
     Route::post('/kiosk/sessions/{session}/take', [KioskController::class, 'take'])->middleware('throttle:120,1')->name('kiosk.take');
     Route::post('/kiosk/sessions/{session}/finish', [KioskController::class, 'finish'])->name('kiosk.finish');
@@ -27,6 +30,19 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/events', [EventController::class, 'index'])->name('events');
+    Route::post('/events', [EventController::class, 'store'])->name('events.store');
+    Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
+    Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
+    Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
+    Route::get('/events/{event}/zip', [EventController::class, 'zip'])->name('events.zip');
+    Route::post('/events/{event}/activate', [EventController::class, 'activate'])->name('events.activate');
+    Route::post('/events/{event}/deactivate', [EventController::class, 'deactivate'])->name('events.deactivate');
+    Route::post('/events/{event}/frames', [EventController::class, 'attachFrames'])->name('events.frames.attach');
+    Route::patch('/events/{event}/frames/{frame}', [EventController::class, 'updateFrame'])->name('events.frames.update');
+    Route::delete('/events/{event}/frames/{frame}', [EventController::class, 'detachFrame'])->name('events.frames.detach');
+    Route::post('/categories', [EventController::class, 'storeCategory'])->name('categories.store');
+    Route::delete('/categories/{category}', [EventController::class, 'destroyCategory'])->name('categories.destroy');
     Route::get('/frames', [AdminController::class, 'frames'])->name('frames');
     Route::post('/frames', [AdminController::class, 'storeFrame'])->name('frames.store');
     Route::patch('/frames/{frame}/toggle', [AdminController::class, 'toggleFrame'])->name('frames.toggle');

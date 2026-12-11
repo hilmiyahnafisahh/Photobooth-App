@@ -4,8 +4,8 @@
 <form method="POST" action="{{ route('admin.settings.save') }}" class="panel p-8 max-w-2xl space-y-6">
   @csrf @method('PUT')
   @foreach ([
-    'countdown_seconds' => ['Durasi countdown per take (detik)', 3, 30],
-    'max_takes' => ['Jumlah jepretan per sesi (min. = jumlah slot frame)', 1, 10],
+    'countdown_seconds' => ['Durasi countdown per take (detik)', 1, 30],
+    'extra_takes' => ['Take tambahan di atas jumlah slot', 0, 4], 'live_enabled' => ['Live Photo (1 = nyala, 0 = mati)', 0, 1],
     'max_retakes' => ['Maksimal retake per sesi', 0, 10],
     'idle_timeout' => ['Reset otomatis saat idle (detik)', 15, 600],
     'download_expiry_days' => ['Masa berlaku link download (hari)', 1, 365],

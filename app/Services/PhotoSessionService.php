@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Event;
 use App\Models\Frame;
 use App\Models\Photo;
 use App\Models\PhotoSession;
@@ -12,17 +13,19 @@ use Illuminate\Validation\ValidationException;
 
 class PhotoSessionService
 {
-    public function start(Frame $frame, ?int $operatorId, string $visitorName): PhotoSession
+    public function start(Event $event, Frame $frame, ?int $operatorId, string $visitorName): PhotoSession
     {
-        $s = Setting::all_();
+        $s = $event->rules();
 
         return PhotoSession::create([
             'token' => Str::random(32),
             'visitor_name' => $visitorName,
+            'event_id' => $event->id,
             'frame_id' => $frame->id,
             'operator_id' => $operatorId,
             'countdown_seconds' => $s['countdown_seconds'],
-            'max_takes' => $s['max_takes'],
+            'max_takes' => Event::totalTakes($frame->slotCount(), $s['extra_takes']),
+            'extra_takes' => $s['extra_takes'],
             'max_retakes' => $s['max_retakes'],
             'expires_at' => now()->addDays($s['download_expiry_days']),
         ]);
@@ -61,7 +64,7 @@ class PhotoSessionService
         return $this->state($session->fresh());
     }
 
-    public function finish(PhotoSession $session, UploadedFile $final, ?UploadedFile $gif = null): PhotoSession
+    public function finish(PhotoSession $session, UploadedFile $final, ?UploadedFile $gif = null, ?UploadedFile $live = null): PhotoSession
     {
         $this->ensureInProgress($session);
 
@@ -71,7 +74,12 @@ class PhotoSessionService
 
         $path = $final->storeAs("sessions/{$session->token}", 'final.jpg', 'public');
         $gifPath = $gif?->storeAs("sessions/{$session->token}", 'live.gif', 'public');
-        $session->update(['final_path' => $path, 'gif_path' => $gifPath, 'status' => 'completed']);
+        $livePath = null;
+        if ($live) {
+            $ext = strtolower($live->getClientOriginalExtension()) === 'mp4' ? 'mp4' : 'webm';
+            $livePath = $live->storeAs("sessions/{$session->token}", "live.$ext", 'public');
+        }
+        $session->update(['final_path' => $path, 'gif_path' => $gifPath, 'live_path' => $livePath, 'status' => 'completed']);
 
         return $session;
     }

@@ -16,6 +16,7 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
+        $active = \App\Models\Event::active();
         $popular = PhotoSession::selectRaw('frame_id, count(*) c')->groupBy('frame_id')->orderByDesc('c')->with('frame')->limit(5)->get();
 
         return view('admin.dashboard', [
@@ -26,6 +27,8 @@ class AdminController extends Controller
                 'Frame aktif' => Frame::where('is_active', true)->count(),
             ],
             'popular' => $popular,
+            'active' => $active,
+            'perEvent' => \App\Models\Event::withCount(['sessions' => fn ($q) => $q->where('status', 'completed')])->orderByDesc('is_active')->orderByDesc('sessions_count')->get(),
             'recent' => PhotoSession::with('frame')->where('status', 'completed')->latest()->limit(8)->get(),
         ]);
     }
@@ -76,9 +79,10 @@ class AdminController extends Controller
     public function saveSettings(Request $request)
     {
         $data = $request->validate([
-            'countdown_seconds' => 'required|integer|between:3,30',
-            'max_takes' => 'required|integer|between:1,10',
+            'countdown_seconds' => 'required|integer|between:1,30',
+            'extra_takes' => 'required|integer|between:0,4',
             'max_retakes' => 'required|integer|between:0,10',
+            'live_enabled' => 'required|boolean',
             'idle_timeout' => 'required|integer|between:15,600',
             'download_expiry_days' => 'required|integer|between:1,365',
         ]);
@@ -92,11 +96,15 @@ class AdminController extends Controller
     public function gallery()
     {
         $q = request('q');
+        $eventId = request('event');
 
         return view('admin.gallery', [
             'q' => $q,
-            'sessions' => PhotoSession::with('frame')->where('status', 'completed')
+            'eventId' => $eventId,
+            'events' => \App\Models\Event::orderByDesc('is_active')->orderBy('name')->get(['id', 'name']),
+            'sessions' => PhotoSession::with('frame', 'event')->where('status', 'completed')
                 ->when($q, fn ($w) => $w->where('visitor_name', 'like', "%{$q}%"))
+                ->when($eventId, fn ($w) => $w->where('event_id', $eventId))
                 ->latest()->paginate(24)->withQueryString(),
         ]);
     }

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class PhotoSession extends Model
 {
-    protected $fillable = ['token', 'visitor_name', 'frame_id', 'operator_id', 'status', 'take_count', 'retake_used',
+    protected $fillable = ['token', 'visitor_name', 'frame_id', 'event_id', 'extra_takes', 'live_path', 'operator_id', 'status', 'take_count', 'retake_used',
         'countdown_seconds', 'max_takes', 'max_retakes', 'final_path', 'gif_path', 'expires_at'];
 
     protected $casts = ['expires_at' => 'datetime'];
@@ -26,9 +26,14 @@ class PhotoSession extends Model
         return $this->hasMany(Photo::class)->where('is_active', true)->orderBy('slot_index');
     }
 
-    /** Jumlah jepretan per sesi = setting max_takes (minimal sebanyak slot frame). */
+    public function event()
+    {
+        return $this->belongsTo(Event::class);
+    }
+
+    /** Jumlah jepretan sesi ini (slot frame + extra), dihitung saat sesi dibuat. */
     public function totalTakes(): int
     {
-        return max($this->frame->slotCount(), $this->max_takes);
+        return $this->max_takes;
     }
 }
