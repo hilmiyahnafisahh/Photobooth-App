@@ -566,12 +566,12 @@ function booth() {
     async makeGif(kit) {
       if (!kit.seq.length) return null;
       const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
-      const k = 0.4, W = 480, H = 720;
+      const k = 0.3, W = 360, H = 540;
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const x = c.getContext('2d', { willReadFrequently: true }), gif = GIFEncoder();
       for (const f of kit.seq) {
         this.drawMotion(x, k, kit, f);
-        const data = x.getImageData(0, 0, W, H).data, pal = quantize(data, 256);
+        const data = x.getImageData(0, 0, W, H).data, pal = quantize(data, 128);
         gif.writeFrame(applyPalette(data, pal), W, H, { palette: pal, delay: 90 });
         await this.sleep(0);
       }
@@ -592,10 +592,20 @@ function booth() {
         }
         if (kit) { try { this.busyText = 'Membuat GIF…'; gif = await this.makeGif(kit); } catch (e) { console.warn('GIF gagal', e); } }
         this.busyText = 'Menyimpan…';
-        const fd = new FormData(); fd.append('final', blob, 'final.jpg');
-        if (gif) fd.append('gif', gif, 'live.gif');
-        if (live) fd.append('live', live.blob, 'live.' + live.ext);
-        const res = await this.api(`/kiosk/sessions/${this.state.token}/finish`, fd);
+        const send = (g, l) => {
+          const fd = new FormData(); fd.append('final', blob, 'final.jpg');
+          if (g) fd.append('gif', g, 'live.gif');
+          if (l) fd.append('live', l.blob, 'live.' + l.ext);
+          return this.api(`/kiosk/sessions/${this.state.token}/finish`, fd);
+        };
+        // Server membatasi ukuran upload: coba lengkap, lalu tanpa GIF, lalu foto saja
+        let res;
+        try { res = await send(gif, live); }
+        catch (e1) {
+          console.warn('Upload lengkap gagal, coba tanpa GIF', e1);
+          try { res = await send(null, live); gif = null; }
+          catch (e2) { console.warn('Upload Live gagal, simpan foto saja', e2); res = await send(null, null); gif = null; live = null; }
+        }
         this.finalUrl = URL.createObjectURL(blob); this.gifUrl = gif ? URL.createObjectURL(gif) : ''; this.liveUrl = live ? URL.createObjectURL(live.blob) : ''; this.view = live ? 'live' : 'photo'; this.expiresAt = res.expires_at;
         this.screen = 'result'; this.poke();
         this.$nextTick(() => { this.$refs.qr.innerHTML = ''; this.qrDummy = res.qr_dummy; new QRCode(this.$refs.qr, { text: res.qr_dummy ? 'https://photobooth-demo.example/p/DEMO' : res.download_url, width: 220, height: 220, colorDark: '#380404' }); });
