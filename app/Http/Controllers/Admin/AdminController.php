@@ -35,7 +35,10 @@ class AdminController extends Controller
 
     public function frames()
     {
-        return view('admin.frames', ['frames' => Frame::orderBy('sort_order')->get()]);
+        $events = \App\Models\Event::with(['frames' => fn ($q) => $q->orderBy('event_frame.sort_order')])->orderByDesc('is_active')->orderBy('name')->get();
+        $loose = Frame::whereDoesntHave('events')->orderBy('sort_order')->get();
+
+        return view('admin.frames', compact('events', 'loose'));
     }
 
     public function toggleFrame(Frame $frame)
@@ -51,6 +54,7 @@ class AdminController extends Controller
             'name' => 'required|string|max:100',
             'image' => 'required|image|mimes:png|dimensions:width=1200,height=1800|max:5120',
             'slots' => 'required|json',
+            'event_id' => 'nullable|exists:events,id',
         ]);
         $slots = json_decode($data['slots'], true);
         validator(['slots' => $slots], [
@@ -63,10 +67,14 @@ class AdminController extends Controller
         ])->validate();
 
         $path = $request->file('image')->store('frames-upload', 'public');
-        Frame::create([
+        $frame = Frame::create([
             'name' => $data['name'], 'image_path' => 'media/'.$path, 'thumbnail_path' => 'media/'.$path,
             'slots' => $slots, 'sort_order' => Frame::max('sort_order') + 1,
         ]);
+
+        if ($event = \App\Models\Event::find($data['event_id'] ?? null)) {
+            $event->frames()->attach($frame->id, ['is_visible' => true, 'sort_order' => (int) $event->frames()->max('event_frame.sort_order') + 1]);
+        }
 
         return back()->with('ok', 'Frame ditambahkan.');
     }
