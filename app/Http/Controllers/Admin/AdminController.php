@@ -22,8 +22,8 @@ class AdminController extends Controller
         return view('admin.dashboard', [
             'stats' => [
                 'Sesi selesai' => PhotoSession::where('status', 'completed')->count(),
-                'Total foto' => Photo::count(),
-                'Sesi hari ini' => PhotoSession::whereDate('created_at', today())->count(),
+                'Pengunjung kegiatan ini' => $active ? PhotoSession::where('event_id', $active->id)->where('status', 'completed')->count() : 0,
+                'Selesai hari ini' => PhotoSession::where('status', 'completed')->whereDate('created_at', today())->count(),
                 'Frame aktif' => Frame::where('is_active', true)->count(),
             ],
             'popular' => $popular,
