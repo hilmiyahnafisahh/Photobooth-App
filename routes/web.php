@@ -12,7 +12,7 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Halaman download publik (pakai token)
-Route::middleware('throttle:60,1')->group(function () {
+Route::middleware('throttle:qr')->group(function () {
     Route::get('/p/{session}', [DownloadController::class, 'show'])->name('download');
     Route::get('/p/{session}/file', [DownloadController::class, 'file'])->name('download.file');
     Route::get('/p/{session}/gif', [DownloadController::class, 'gif'])->name('download.gif');

@@ -13,7 +13,7 @@
     <a href="{{ route('download.file', $session) }}" class="btn w-full mt-6 bg-maroon-700 text-cream text-lg py-4">⬇ Download Foto</a>
     @if ($session->live_path)
       <div class="mt-8 flex items-center gap-2"><span class="bg-lime border-[3px] border-maroon-950 rounded-full px-3 py-0.5 text-sm font-black">LIVE</span><span class="font-black text-xl">Live Photo</span></div>
-      <video src="{{ route('download.view', [$session, 'live']) }}" autoplay muted loop playsinline class="mt-3 w-full rounded-xl border-[3px] border-maroon-950 shadow-pop"></video>
+      <video src="{{ route('download.view', [$session, 'live']) }}" poster="{{ route('download.view', [$session, 'final']) }}" autoplay muted loop playsinline preload="auto" controls class="mt-3 w-full rounded-xl border-[3px] border-maroon-950 shadow-pop"></video>
       <a href="{{ route('download.live', $session) }}" class="btn w-full mt-6 bg-white text-lg py-4">⬇ Download Video</a>
     @endif
     @if ($session->gif_path)

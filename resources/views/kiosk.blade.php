@@ -6,12 +6,22 @@
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
-<body class="bg-maroon-800 text-maroon-950 font-sans min-h-screen [@media(min-width:1024px)_and_(min-height:800px)]:overflow-hidden select-none" x-data="booth()" x-init="init()" @pointerdown="poke()">
+<body class="bg-maroon-800 text-maroon-950 font-sans min-h-screen [@media(min-width:1024px)_and_(min-height:800px)]:overflow-hidden select-none" x-data="booth()" x-init="init()" @pointerdown="poke()" @keydown="poke()">
 
 <!-- background -->
 <div class="fixed inset-0 dots opacity-30 pointer-events-none"></div>
 <div class="fixed top-0 inset-x-0 h-7 checker opacity-90"></div>
 <div class="fixed bottom-0 inset-x-0 h-7 checker opacity-90"></div>
+
+<!-- timer sesi: tampil sejak isi nama, reset tiap layar disentuh -->
+<div x-show="screen!=='start' && screen!=='result' && phase==='idle' && !busy && idleLeft>0" x-cloak
+     class="fixed z-50 top-1 left-1/2 -translate-x-1/2 max-w-[95vw] whitespace-nowrap flex items-center gap-2 rounded-full border-[3px] border-maroon-950 px-3 lg:px-4 py-1 font-black text-sm lg:text-base shadow-popsm transition-colors"
+     :class="idleLeft<=15 ? 'bg-maroon-700 text-cream animate-pulse' : 'bg-cream text-maroon-950'"
+     :title="'Sentuh layar untuk menambah waktu'">
+  <span>⏱</span>
+  <span x-text="Math.floor(idleLeft/60)+':'+String(idleLeft%60).padStart(2,'0')"></span>
+  <span class="hidden sm:inline font-semibold text-xs" x-text="idleLeft<=15 ? 'sentuh layar agar tidak kembali ke awal' : 'sebelum kembali ke awal'"></span>
+</div>
 
 <div class="relative z-10 min-h-screen [@media(min-width:1024px)_and_(min-height:800px)]:h-screen p-3 pt-10 pb-12 sm:p-6 sm:pt-12 lg:p-10 lg:pt-14 lg:pb-14 flex flex-col">
 
