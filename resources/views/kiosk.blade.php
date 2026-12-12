@@ -6,14 +6,14 @@
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
-<body class="bg-maroon-800 text-maroon-950 font-sans min-h-screen lg:overflow-hidden select-none" x-data="booth()" x-init="init()" @pointerdown="poke()">
+<body class="bg-maroon-800 text-maroon-950 font-sans min-h-screen [@media(min-width:1024px)_and_(min-height:800px)]:overflow-hidden select-none" x-data="booth()" x-init="init()" @pointerdown="poke()">
 
 <!-- background -->
 <div class="fixed inset-0 dots opacity-30 pointer-events-none"></div>
 <div class="fixed top-0 inset-x-0 h-7 checker opacity-90"></div>
 <div class="fixed bottom-0 inset-x-0 h-7 checker opacity-90"></div>
 
-<div class="relative z-10 min-h-screen lg:h-screen p-3 pt-10 pb-12 sm:p-6 sm:pt-12 lg:p-10 lg:pt-14 lg:pb-14 flex flex-col">
+<div class="relative z-10 min-h-screen [@media(min-width:1024px)_and_(min-height:800px)]:h-screen p-3 pt-10 pb-12 sm:p-6 sm:pt-12 lg:p-10 lg:pt-14 lg:pb-14 flex flex-col">
 
   <!-- ============ START ============ -->
   <section x-show="screen==='start'" x-cloak class="flex-1 grid lg:grid-cols-[1.2fr_1fr] gap-4 lg:gap-8">
@@ -180,12 +180,12 @@
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">ATUR FOTO DI FRAME</h2>
       <span class="bg-lime border-[3px] border-maroon-950 rounded-full px-4 lg:px-5 py-1.5 lg:py-2 font-bold text-sm lg:text-base">Sisa retake: <span x-text="state.retake_left"></span>/<span x-text="settings.max_retakes"></span></span>
     </header>
-    <div class="mt-4 lg:mt-6 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_auto_400px] gap-4 lg:gap-8 content-start lg:content-stretch">
+    <div class="mt-4 lg:mt-6 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_auto_290px] xl:grid-cols-[1fr_auto_380px] gap-4 lg:gap-6 content-start lg:items-start">
       <!-- strip 8 foto -->
       <div class="flex flex-col min-h-0">
         <div class="font-black tracking-widest text-sm">FOTO KAMU (<span x-text="shots.length"></span>)</div>
         <p class="text-sm opacity-60">Ketuk foto untuk memasukkan ke slot <b x-text="'#'+(sel+1)"></b></p>
-        <div class="mt-3 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-2 gap-2 lg:gap-3 lg:overflow-y-auto lg:pr-2 content-start">
+        <div class="mt-3 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-2 xl:grid-cols-3 gap-2 lg:gap-3 lg:overflow-y-auto lg:pr-2 content-start min-h-0 lg:max-h-[calc(100vh-20rem)]">
           <template x-for="(p,i) in shots" :key="i">
             <div class="relative">
               <button class="block w-full aspect-[4/3] rounded-xl border-[3px] overflow-hidden"
@@ -201,13 +201,13 @@
         </div>
       </div>
       <!-- canvas -->
-      <div class="order-first lg:order-none grid place-items-center min-h-0 bg-cream rounded-3xl border-[3px] border-maroon-950 p-3 lg:p-4">
-        <canvas x-ref="preview" width="1200" height="1800" class="h-[52vh] sm:h-[60vh] lg:h-[64vh] w-auto max-w-full rounded-xl shadow-pop touch-none cursor-grab"
+      <div class="order-first lg:order-none grid place-items-center min-h-0 bg-cream rounded-3xl border-[3px] border-maroon-950 p-3 lg:p-4 overflow-hidden">
+        <canvas x-ref="preview" width="1200" height="1800" class="h-[60vh] lg:h-[calc(100vh-18rem)] lg:min-h-[380px] max-h-[1100px] aspect-[2/3] w-auto max-w-full object-contain rounded-xl shadow-pop touch-none cursor-grab"
                 @pointerdown="dragStart($event)" @pointermove="dragMove($event)" @pointerup="drag=null" @pointerleave="drag=null"
                 @wheel.prevent="setZoom(layout[sel].zoom - $event.deltaY/800)"></canvas>
       </div>
       <!-- kontrol -->
-      <aside class="flex flex-col gap-5 min-h-0">
+      <aside class="flex flex-col gap-4 lg:gap-5 min-h-0 lg:overflow-y-auto lg:pr-1 lg:max-h-[calc(100vh-15rem)]">
         <div>
           <div class="font-black tracking-widest text-sm">SLOT FOTO</div>
           <div class="mt-3 flex flex-wrap gap-2">
