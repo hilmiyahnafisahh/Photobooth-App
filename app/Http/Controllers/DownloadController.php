@@ -42,8 +42,13 @@ class DownloadController extends Controller
     public function raw(PhotoSession $session, \App\Models\Photo $photo)
     {
         abort_unless($photo->photo_session_id === $session->id, 404);
+        $res = $this->inline($session, $photo->path);
+        if (request()->boolean('dl')) {
+            $no = $session->photos->search(fn ($p) => $p->id === $photo->id) + 1;
+            $res->setContentDisposition('attachment', sprintf('photobooth-%d-foto-%02d.%s', $session->id, $no, pathinfo($photo->path, PATHINFO_EXTENSION) ?: 'jpg'));
+        }
 
-        return $this->inline($session, $photo->path);
+        return $res;
     }
 
     /** File publik lain (frame upload admin, banner kegiatan). */

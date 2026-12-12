@@ -17,14 +17,14 @@ class AdminController extends Controller
     public function dashboard()
     {
         $active = \App\Models\Event::active();
-        $popular = PhotoSession::selectRaw('frame_id, count(*) c')->groupBy('frame_id')->orderByDesc('c')->with('frame')->limit(5)->get();
+        $popular = PhotoSession::where('status', 'completed')->selectRaw('frame_id, count(*) c')->groupBy('frame_id')->orderByDesc('c')->with('frame')->limit(5)->get();
 
         return view('admin.dashboard', [
             'stats' => [
                 'Sesi selesai' => PhotoSession::where('status', 'completed')->count(),
                 'Pengunjung kegiatan ini' => $active ? PhotoSession::where('event_id', $active->id)->where('status', 'completed')->count() : 0,
-                'Selesai hari ini' => PhotoSession::where('status', 'completed')->whereDate('created_at', today())->count(),
-                'Frame aktif' => Frame::where('is_active', true)->count(),
+                'Selesai hari ini' => PhotoSession::where('status', 'completed')->where('created_at', '>=', now('Asia/Jakarta')->startOfDay()->utc())->count(),
+                'Frame di kiosk' => $active ? $active->frames()->where('frames.is_active', true)->wherePivot('is_visible', true)->count() : 0,
             ],
             'popular' => $popular,
             'active' => $active,
@@ -86,6 +86,7 @@ class AdminController extends Controller
 
     public function saveSettings(Request $request)
     {
+        $request->merge(['live_enabled' => $request->boolean('live_enabled') ? 1 : 0]);
         $data = $request->validate([
             'countdown_seconds' => 'required|integer|between:1,30',
             'extra_takes' => 'required|integer|between:0,4',
@@ -127,7 +128,7 @@ class AdminController extends Controller
 
     public function users()
     {
-        return view('admin.users', ['users' => User::orderBy('role')->get()]);
+        return view('admin.users', ['users' => User::withCount(['sessions' => fn ($q) => $q->where('status', 'completed')])->orderBy('role')->orderBy('name')->get()]);
     }
 
     public function storeUser(Request $request)
@@ -148,5 +149,40 @@ class AdminController extends Controller
         $user->update(['is_active' => ! $user->is_active]);
 
         return back()->with('ok', 'Status user diperbarui.');
+    }
+
+    public function destroyUser(User $user)
+    {
+        abort_if($user->id === auth()->id() || $user->role === 'admin', 422, 'Akun admin tidak bisa dihapus dari sini.');
+        $user->delete();
+
+        return back()->with('ok', "Operator {$user->name} dihapus. Foto hasil sesinya tetap tersimpan.");
+    }
+
+    public function resetPassword(Request $request, User $user)
+    {
+        $data = $request->validate(['password' => 'required|string|min:8']);
+        $user->update(['password' => Hash::make($data['password'])]);
+
+        return back()->with('ok', "Password {$user->name} diganti.");
+    }
+
+    public function account()
+    {
+        return view('admin.account', ['user' => auth()->user()]);
+    }
+
+    public function saveAccount(Request $request)
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email,'.$user->id,
+            'current_password' => 'required|current_password',
+            'password' => 'nullable|string|min:8|confirmed',
+        ], ['current_password.current_password' => 'Password saat ini salah.']);
+        $user->update(['name' => $data['name'], 'email' => $data['email']] + ($data['password'] ? ['password' => Hash::make($data['password'])] : []));
+
+        return back()->with('ok', 'Akun diperbarui.');
     }
 }

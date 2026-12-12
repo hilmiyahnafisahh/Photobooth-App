@@ -53,4 +53,9 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
+
+    public function sessions()
+    {
+        return $this->hasMany(PhotoSession::class, 'operator_id');
+    }
 }

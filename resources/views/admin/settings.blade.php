@@ -5,7 +5,7 @@
   @csrf @method('PUT')
   @foreach ([
     'countdown_seconds' => ['Durasi countdown per take (detik)', 1, 30],
-    'extra_takes' => ['Take tambahan di atas jumlah slot', 0, 4], 'live_enabled' => ['Live Photo (1 = nyala, 0 = mati)', 0, 1],
+    'extra_takes' => ['Take tambahan di atas jumlah slot', 0, 4],
     'max_retakes' => ['Maksimal retake per sesi', 0, 10],
     'idle_timeout' => ['Reset otomatis saat idle (detik)', 15, 600],
     'download_expiry_days' => ['Masa berlaku link download (hari)', 1, 365],
@@ -15,7 +15,9 @@
       <input type="number" name="{{ $k }}" min="{{ $min }}" max="{{ $max }}" value="{{ old($k, $s[$k]) }}" class="rounded-xl border-[3px] border-maroon-950 px-4 py-2 text-xl font-black text-center">
     </div>
   @endforeach
-  <p class="text-sm opacity-70">Perubahan berlaku untuk sesi baru. Sesi yang sedang berjalan memakai pengaturan saat sesi dimulai.</p>
+  <label class="flex items-center justify-between gap-4 font-bold"><span>Live Photo &amp; GIF<span class="block text-xs font-medium opacity-60">Video bergerak di halaman QR pengunjung</span></span>
+    <input type="hidden" name="live_enabled" value="0"><input type="checkbox" name="live_enabled" value="1" @checked(old('live_enabled', $s['live_enabled'])) class="w-7 h-7 accent-maroon-800"></label>
+  <p class="text-sm opacity-70">Pengaturan ini dipakai semua kegiatan, kecuali kegiatan yang punya aturan sendiri di halaman Kegiatan. Perubahan berlaku untuk sesi baru. Sesi yang sedang berjalan memakai pengaturan saat sesi dimulai.</p>
   <button class="btn bg-maroon-700 text-cream px-8 py-3">Simpan</button>
 </form>
 @endsection

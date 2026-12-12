@@ -25,7 +25,7 @@ Route::middleware('throttle:300,1')->group(function () {
 });
 
 // Kiosk: dibuka operator/admin
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/', [KioskController::class, 'index'])->name('kiosk');
     Route::get('/kiosk/active-event', [KioskController::class, 'activeEvent'])->name('kiosk.active');
     Route::post('/kiosk/sessions', [KioskController::class, 'start'])->name('kiosk.start');
@@ -33,7 +33,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/kiosk/sessions/{session}/finish', [KioskController::class, 'finish'])->name('kiosk.finish');
 });
 
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/events', [EventController::class, 'index'])->name('events');
     Route::post('/events', [EventController::class, 'store'])->name('events.store');
@@ -58,4 +58,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/users', [AdminController::class, 'users'])->name('users');
     Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
     Route::patch('/users/{user}/toggle', [AdminController::class, 'toggleUser'])->name('users.toggle');
+    Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+    Route::patch('/users/{user}/password', [AdminController::class, 'resetPassword'])->name('users.password');
+    Route::get('/account', [AdminController::class, 'account'])->name('account');
+    Route::put('/account', [AdminController::class, 'saveAccount'])->name('account.save');
 });

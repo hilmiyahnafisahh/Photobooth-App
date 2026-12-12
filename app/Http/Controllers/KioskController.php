@@ -101,7 +101,7 @@ class KioskController extends Controller
 
         return response()->json([
             'download_url' => $base.'/p/'.$session->token,
-            'expires_at' => $session->expires_at->translatedFormat('d M Y'),
+            'expires_at' => $session->expires_at->timezone('Asia/Jakarta')->translatedFormat('d M Y'),
             'qr_dummy' => (bool) config('app.qr_dummy'),
         ]);
     }

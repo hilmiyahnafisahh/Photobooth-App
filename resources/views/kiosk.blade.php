@@ -56,7 +56,7 @@
       <div class="panel p-6 lg:p-8 flex-1 flex flex-col items-center justify-center text-center">
         <div class="text-6xl lg:text-8xl">📸</div>
         <h2 class="mt-4 text-3xl font-black">Siap berfoto?</h2>
-        <p class="mt-2 font-medium opacity-70"><span x-text="settings.countdown_seconds"></span> detik per jepret · take = jumlah foto + <span x-text="settings.extra_takes"></span> · <span x-text="settings.max_retakes"></span>x retake<span x-show="settings.live_enabled"> · ✨ Live Photo</span></p>
+        <p class="mt-2 font-medium opacity-70">Pilih frame, berpose, lalu scan QR untuk ambil fotomu<span x-show="settings.live_enabled"> — lengkap dengan ✨ Live Photo</span>.</p>
         <button class="btn mt-6 lg:mt-8 bg-maroon-700 text-cream text-xl lg:text-2xl px-10 lg:px-12 py-4 lg:py-5" :disabled="!event || !frames.length" @click="screen='name'; $nextTick(() => $refs.name.focus())">Mulai Foto →</button>
       </div>
       <div class="grid grid-cols-3 gap-2 lg:gap-4 text-center font-bold text-sm lg:text-base">
@@ -335,6 +335,8 @@ function booth() {
     async api(url, body) {
       const r = await fetch(url, { method: 'POST', body, headers: { 'X-CSRF-TOKEN': this.csrf, 'Accept': 'application/json' } });
       const j = await r.json().catch(() => ({}));
+      if (r.status === 419 || r.status === 401) { alert('Sesi login kiosk habis. Halaman akan dimuat ulang.'); location.reload(); throw new Error('Memuat ulang…'); }
+      if (r.status === 429) throw new Error('Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.');
       if (!r.ok) throw new Error(Object.values(j.errors || {})[0]?.[0] || j.message || 'Terjadi kesalahan');
       return j;
     },

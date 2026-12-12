@@ -32,15 +32,22 @@
   <button class="btn bg-maroon-700 text-cream px-6 py-2 mt-4">Tambahkan</button>
 </form>
 @endif
-<form method="POST" action="{{ route('admin.events.update', $event) }}" enctype="multipart/form-data" class="panel p-5 lg:p-6 mt-8 max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-3">@csrf @method('PUT')
-  <h2 class="font-black text-xl sm:col-span-2">Detail & aturan</h2>
-  <input name="name" value="{{ $event->name }}" required class="sm:col-span-2 rounded-xl border-[3px] border-maroon-950 px-3 py-2">
-  <select name="event_category_id" class="rounded-xl border-[3px] border-maroon-950 px-3 py-2">@foreach($categories as $c)<option value="{{ $c->id }}" @selected($c->id == $event->event_category_id)>{{ $c->name }}</option>@endforeach</select>
-  <input type="color" name="accent_color" value="{{ $event->accent() }}" class="h-11 w-full">
-  @foreach (['tagline' => 'Tagline', 'date_text' => 'Tanggal', 'location' => 'Lokasi', 'hashtag' => 'Hashtag'] as $k => $l)<input name="{{ $k }}" value="{{ $event->$k }}" placeholder="{{ $l }}" class="rounded-xl border-[3px] border-maroon-950 px-3 py-2">@endforeach
-  @foreach (['countdown_seconds' => 'Countdown (dtk, kosong=3)', 'extra_takes' => 'Take tambahan (kosong=2)', 'max_retakes' => 'Retake (kosong=2)'] as $k => $l)<input type="number" name="{{ $k }}" value="{{ $event->$k }}" placeholder="{{ $l }}" class="rounded-xl border-[3px] border-maroon-950 px-3 py-2">@endforeach
-  <label class="font-semibold"><input type="hidden" name="live_enabled" value="0"><input type="checkbox" name="live_enabled" value="1" @checked($event->live_enabled)> Live Photo</label>
-  <input type="file" name="banner" accept="image/*" class="sm:col-span-2 max-w-full">
-  <button class="btn bg-maroon-700 text-cream px-6 py-2">Simpan</button>
+<form method="POST" action="{{ route('admin.events.update', $event) }}" enctype="multipart/form-data" class="panel p-5 lg:p-6 mt-8 max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-4">@csrf @method('PUT')
+  <h2 class="font-black text-xl sm:col-span-2">Detail &amp; aturan</h2>
+  <label class="sm:col-span-2 font-bold text-sm">Nama kegiatan (tampil besar di kiosk)<input name="name" value="{{ old('name', $event->name) }}" required class="rounded-xl border-[3px] border-maroon-950 px-3 py-2 font-medium w-full mt-1"></label>
+  <label class="font-bold text-sm">Kategori<select name="event_category_id" class="rounded-xl border-[3px] border-maroon-950 px-3 py-2 font-medium w-full mt-1">@foreach($categories as $c)<option value="{{ $c->id }}" @selected($c->id == $event->event_category_id)>{{ $c->icon }} {{ $c->name }}</option>@endforeach</select></label>
+  <label class="font-bold text-sm">Warna penanda <span class="font-medium opacity-60">(hanya di admin)</span><input type="color" name="accent_color" value="{{ $event->accent() }}" class="mt-1 h-11 w-full rounded-xl border-[3px] border-maroon-950"></label>
+  @foreach (['tagline' => ['Tagline', 'contoh: see you soon, maba 2027!'], 'date_text' => ['Tanggal', 'contoh: 15 Desember 2026'], 'location' => ['Lokasi', 'contoh: Telkom University'], 'hashtag' => ['Hashtag', 'contoh: #DigitalAccounting']] as $k => [$l, $ph])
+    <label class="font-bold text-sm">{{ $l }}<input name="{{ $k }}" value="{{ old($k, $event->$k) }}" placeholder="{{ $ph }}" class="rounded-xl border-[3px] border-maroon-950 px-3 py-2 font-medium w-full mt-1"></label>
+  @endforeach
+  <p class="sm:col-span-2 text-xs opacity-70 -mb-2">Aturan foto khusus kegiatan ini. Kosongkan untuk memakai Pengaturan Sesi (countdown {{ \App\Models\Setting::get('countdown_seconds') }} dtk, +{{ \App\Models\Setting::get('extra_takes') }} take, {{ \App\Models\Setting::get('max_retakes') }}x retake).</p>
+  @foreach (['countdown_seconds' => ['Countdown per jepret (detik)', 1, 30], 'extra_takes' => ['Take tambahan', 0, 4], 'max_retakes' => ['Maksimal retake', 0, 10]] as $k => [$l, $min, $max])
+    <label class="font-bold text-sm">{{ $l }}<input type="number" min="{{ $min }}" max="{{ $max }}" name="{{ $k }}" value="{{ old($k, $event->$k) }}" placeholder="ikut pengaturan" class="rounded-xl border-[3px] border-maroon-950 px-3 py-2 font-medium w-full mt-1"></label>
+  @endforeach
+  <label class="font-bold text-sm flex items-center gap-2 self-end pb-2"><input type="hidden" name="live_enabled" value="0"><input type="checkbox" name="live_enabled" value="1" @checked($event->live_enabled) class="w-6 h-6 accent-maroon-800"> Live Photo &amp; GIF</label>
+  <label class="sm:col-span-2 font-bold text-sm">Banner <span class="font-medium opacity-60">(opsional, tampil di layar awal kiosk)</span>
+    @if ($event->banner_path)<img src="{{ asset('media/'.$event->banner_path) }}" class="mt-2 max-h-24 rounded-lg border-2 border-maroon-950">@endif
+    <input type="file" name="banner" accept="image/*" class="mt-2 block max-w-full font-medium"></label>
+  <button class="btn bg-maroon-700 text-cream px-6 py-2 sm:col-span-2 justify-self-start">Simpan</button>
 </form>
 @endsection

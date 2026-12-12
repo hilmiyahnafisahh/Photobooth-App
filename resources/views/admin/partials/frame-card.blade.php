@@ -4,5 +4,6 @@
   <div class="text-xs opacity-60">{{ $f->slotCount() }} slot foto</div>
   <form method="POST" action="{{ route('admin.frames.toggle', $f) }}" class="mt-2">@csrf @method('PATCH')
     <button class="btn !shadow-popsm w-full text-sm py-1 {{ $f->is_active ? 'bg-white' : 'bg-lime' }}">{{ $f->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+    <p class="mt-1 text-[10px] leading-tight opacity-60">Berlaku di semua kegiatan</p>
   </form>
 </div>

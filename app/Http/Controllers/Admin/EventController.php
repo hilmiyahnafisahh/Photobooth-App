@@ -85,7 +85,7 @@ class EventController extends Controller
         }
         $zip->close();
 
-        return response()->download($tmp, 'photobooth-'.$event->slug.'-'.now()->format('Ymd-His').'.zip')->deleteFileAfterSend();
+        return response()->download($tmp, 'photobooth-'.$event->slug.'-'.now()->timezone('Asia/Jakarta')->format('Ymd-His').'.zip')->deleteFileAfterSend();
     }
 
     public function activate(Event $event)

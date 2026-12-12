@@ -298,10 +298,36 @@ class PhotoSessionTest extends TestCase
         }
         $photo = PhotoSession::where('token', $t)->first()->photos()->first();
         $this->get("/p/$t/raw/{$photo->id}")->assertOk();
+        $page->assertSee('Download Semua Foto per Take');
+        $this->assertStringContainsString('attachment', $this->get("/p/$t/raw/{$photo->id}?dl=1")->assertOk()->headers->get('content-disposition'));
         $this->get('/p/'.$this->start().'/raw/'.$photo->id)->assertNotFound(); // foto sesi lain ditolak
         $this->get('/media/../.env')->assertNotFound();
         $this->get('/media/sessions/'.$t.'/final.jpg')->assertNotFound();
         $this->travel(8)->days();
         $this->get("/p/$t/view/final")->assertStatus(410);
+    }
+
+    public function test_account_password_and_deactivated_user_is_logged_out(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'password' => \Illuminate\Support\Facades\Hash::make('lama12345')]);
+        $this->actingAs($admin)->put('/admin/account', ['name' => 'Admin', 'email' => $admin->email, 'current_password' => 'salah', 'password' => 'baru12345', 'password_confirmation' => 'baru12345'])->assertSessionHasErrors('current_password');
+        $this->actingAs($admin)->put('/admin/account', ['name' => 'Admin', 'email' => $admin->email, 'current_password' => 'lama12345', 'password' => 'baru12345', 'password_confirmation' => 'baru12345'])->assertSessionHasNoErrors();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('baru12345', $admin->fresh()->password));
+        $this->actingAs($admin)->patch("/admin/users/{$this->op->id}/password", ['password' => 'operator99'])->assertSessionHasNoErrors();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('operator99', $this->op->fresh()->password));
+        $this->op->update(['is_active' => false]);
+        $this->actingAs($this->op->fresh())->get('/')->assertRedirect('/login');
+        $this->get('/p/tidak-ada')->assertNotFound()->assertSee('Halaman tidak ditemukan');
+    }
+
+    public function test_admin_can_delete_operator_but_not_admin(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $other = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/admin/users')->assertOk()->assertSee($this->op->email);
+        $this->actingAs($admin)->delete("/admin/users/{$other->id}")->assertStatus(422);
+        $this->actingAs($admin)->delete("/admin/users/{$this->op->id}")->assertRedirect();
+        $this->assertNull(User::find($this->op->id));
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Frame di kiosk');
     }
 }
