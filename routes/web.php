@@ -25,7 +25,7 @@ Route::middleware('throttle:300,1')->group(function () {
 });
 
 // Kiosk: dibuka operator/admin
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'operator.session'])->group(function () {
     Route::get('/', [KioskController::class, 'index'])->name('kiosk');
     Route::get('/kiosk/active-event', [KioskController::class, 'activeEvent'])->name('kiosk.active');
     Route::post('/kiosk/sessions', [KioskController::class, 'start'])->name('kiosk.start');

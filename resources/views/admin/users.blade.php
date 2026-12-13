@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', 'Operator')
 @section('content')
-<p class="mb-5 font-medium opacity-75">Operator hanya bisa membuka kiosk foto. Admin bisa membuka semua menu ini. Operator yang dinonaktifkan langsung keluar dari kiosk.</p>
+<p class="mb-5 font-medium opacity-75">Operator hanya bisa membuka kiosk foto. Satu akun hanya aktif di satu perangkat: login di perangkat baru otomatis mengeluarkan perangkat lama, jadi buat satu akun untuk tiap perangkat kiosk. Kiosk keluar sendiri bila tidak dipakai lebih dari 4 jam.</p>
 <div class="space-y-6">
 <div class="space-y-3">
   @foreach ($users as $u)
@@ -31,12 +31,12 @@
     </div>
   @endforeach
 </div>
-<form method="POST" action="{{ route('admin.users.store') }}" class="panel p-5 lg:p-6 grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
+<form method="POST" action="{{ route('admin.users.store') }}" class="panel p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
   @csrf
-  <h2 class="font-black text-xl sm:col-span-4">Tambah operator</h2>
-  <input name="name" value="{{ old('name') }}" placeholder="Nama" required class="rounded-xl border-[3px] border-maroon-950 px-3 py-2">
-  <input name="email" value="{{ old('email') }}" type="email" placeholder="Email" required class="rounded-xl border-[3px] border-maroon-950 px-3 py-2">
-  <input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Password (min 8)" required class="rounded-xl border-[3px] border-maroon-950 px-3 py-2">
+  <h2 class="font-black text-xl lg:col-span-4">Tambah operator</h2>
+  <input name="name" value="{{ old('name') }}" placeholder="Nama" required class="min-w-0 w-full rounded-xl border-[3px] border-maroon-950 px-3 py-2">
+  <input name="email" value="{{ old('email') }}" type="email" placeholder="Email" required class="min-w-0 w-full rounded-xl border-[3px] border-maroon-950 px-3 py-2">
+  <input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Password (min 8)" required class="min-w-0 w-full rounded-xl border-[3px] border-maroon-950 px-3 py-2">
   <button class="btn bg-maroon-700 text-cream px-8 py-2">Tambah</button>
 </form>
 </div>

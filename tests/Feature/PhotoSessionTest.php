@@ -358,4 +358,26 @@ class PhotoSessionTest extends TestCase
         $this->actingAs($admin)->get('/admin/events/create')->assertOk()->assertSee('Salin frame dari kegiatan lain');
         $this->actingAs($admin)->get('/admin/frames/create')->assertOk()->assertSee('Deteksi slot otomatis');
     }
+
+    public function test_operator_login_on_new_device_kicks_old_device(): void
+    {
+        $this->op->forceFill(['password' => bcrypt('rahasia123')])->save();
+        $this->post('/login', ['email' => $this->op->email, 'password' => 'rahasia123'])->assertRedirect('/');
+        $this->assertNotNull($this->op->fresh()->current_session_id);
+        // login di perangkat lain mengganti sesi aktif → perangkat ini dikeluarkan
+        $this->op->forceFill(['current_session_id' => 'perangkat-lain'])->save();
+        $this->actingAs($this->op->fresh())->getJson('/kiosk/active-event')->assertStatus(401);
+        $this->assertGuest();
+    }
+
+    public function test_operator_logged_out_after_4_hours_idle_and_admin_not_listed(): void
+    {
+        $this->actingAs($this->op)->withSession(['op_active_at' => now()->subHours(5)->timestamp])
+            ->get('/')->assertRedirect('/login');
+        $this->assertGuest();
+        $this->actingAs($this->op)->withSession(['op_active_at' => now()->subHours(3)->timestamp])->get('/')->assertOk()->assertDontSee('>Keluar<', false);
+
+        $admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin Unik']);
+        $this->actingAs($admin)->get('/admin/users')->assertOk()->assertSee($this->op->name)->assertDontSee($admin->email)->assertSee('Logout');
+    }
 }

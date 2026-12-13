@@ -285,7 +285,6 @@
   <!-- footer -->
   <div class="absolute bottom-3 right-4 lg:bottom-9 lg:right-10 text-cream/80 text-xs font-semibold flex gap-4 items-center">
     <span>{{ auth()->user()->name }}</span>
-    <form method="POST" action="{{ route('logout') }}">@csrf<button class="underline">Keluar</button></form>
   </div>
 </div>
 
@@ -310,6 +309,7 @@ function booth() {
       if (this.screen !== 'start' || this.busy) return;
       try {
         const r = await fetch('/kiosk/active-event', { headers: { Accept: 'application/json' } });
+        if (r.status === 401 || r.status === 419) return location.reload();
         if (!r.ok) return;
         const p = await r.json();
         if (p.version === this.version || this.screen !== 'start') return;

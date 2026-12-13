@@ -20,6 +20,11 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Email/password salah atau akun nonaktif.'])->onlyInput('email');
         }
         $request->session()->regenerate();
+        // Operator: perangkat ini jadi satu-satunya yang aktif (perangkat lama otomatis keluar)
+        if (! Auth::user()->isAdmin()) {
+            Auth::user()->forceFill(['current_session_id' => $request->session()->getId()])->save();
+            $request->session()->put('op_active_at', now()->timestamp);
+        }
 
         // Admin selalu ke dashboard; operator ke kiosk foto
         return Auth::user()->isAdmin() ? redirect()->route('admin.dashboard') : redirect()->intended(route('kiosk'));

@@ -174,7 +174,7 @@ class AdminController extends Controller
 
     public function users()
     {
-        return view('admin.users', ['users' => User::withCount(['sessions' => fn ($q) => $q->where('status', 'completed')])->orderBy('role')->orderBy('name')->get()]);
+        return view('admin.users', ['users' => User::where('role', 'operator')->withCount(['sessions' => fn ($q) => $q->where('status', 'completed')])->orderBy('name')->get()]);
     }
 
     public function storeUser(Request $request)

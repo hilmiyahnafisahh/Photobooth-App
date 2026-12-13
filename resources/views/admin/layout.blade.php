@@ -9,7 +9,9 @@
     @foreach (['dashboard' => ['Dashboard', 'dashboard'], 'events' => ['Kegiatan', 'calendar'], 'frames' => ['Frame', 'image'], 'settings' => ['Pengaturan Sesi', 'sliders'], 'gallery' => ['Galeri', 'camera'], 'users' => ['Operator', 'users'], 'account' => ['Akun Saya', 'user']] as $r => [$l, $ic])
       <a href="{{ route('admin.'.$r) }}" class="shrink-0 whitespace-nowrap rounded-xl px-2.5 lg:px-4 py-1.5 lg:py-3 text-xs sm:text-sm lg:text-base font-semibold {{ request()->routeIs('admin.'.$r) ? 'bg-cream text-maroon-950 border-[3px] border-maroon-950 shadow-popsm' : 'hover:bg-maroon-900' }} inline-flex items-center gap-2">@include('partials.icon', ['n' => $ic]){{ $l }}</a>
     @endforeach
-    <form method="POST" action="{{ route('logout') }}" class="shrink-0 lg:mt-auto ml-2 lg:ml-0">@csrf<button class="text-sm underline opacity-80 whitespace-nowrap">Keluar ({{ auth()->user()->name }})</button></form>
+    <form method="POST" action="{{ route('logout') }}" class="shrink-0 lg:mt-auto ml-2 lg:ml-0 lg:pt-4">@csrf
+      <div class="hidden lg:block text-xs opacity-70 mb-2 truncate">Masuk sebagai <b>{{ auth()->user()->name }}</b></div>
+      <button class="btn bg-cream text-maroon-950 !shadow-popsm w-full px-4 py-1.5 lg:py-2.5 text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap">@include('partials.icon', ['n' => 'logout', 'size' => 'w-4 h-4']) Logout</button></form>
   </aside>
   <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 pb-10 dots lg:h-full lg:overflow-y-auto">
     <div class="sticky top-0 z-30 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-4 lg:py-6 bg-cream/95 backdrop-blur border-b-[3px] border-maroon-950/10"><h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight break-words">@yield('title')</h1></div>
