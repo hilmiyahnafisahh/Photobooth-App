@@ -54,6 +54,7 @@
       <div class="hidden sm:block absolute z-10 right-6 bottom-6 font-mono text-sm rotate-[-8deg] bg-white border-2 border-maroon-950 rounded-lg px-3 py-1">debit = kredit ✓</div>
     </div>
     <div class="panel p-6 lg:p-8 flex flex-col items-center justify-center text-center overflow-hidden">
+      <h2 class="mb-4 lg:mb-6 text-2xl lg:text-3xl font-black tracking-tight">Abadikan momen seru bareng teman! </h2>
       <!-- etalase frame kegiatan -->
       <div class="relative w-full h-56 sm:h-64 lg:h-auto lg:flex-1 lg:min-h-[14rem] max-h-[26rem]">
         <template x-for="(fr,i) in frames.slice(0,3)" :key="fr.id">
@@ -195,14 +196,11 @@
   <!-- ============ EDIT ============ -->
   <section x-show="screen==='review'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
     @include('partials.kiosk-steps')
-    <header class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">ATUR FOTO DI FRAME</h2>
-      <span class="bg-mustard border-[3px] border-maroon-950 rounded-full px-4 lg:px-5 py-1.5 lg:py-2 font-bold text-sm lg:text-base">Sisa retake: <span x-text="state.retake_left"></span>/<span x-text="settings.max_retakes"></span></span>
-    </header>
-    <div class="mt-4 lg:mt-5 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_minmax(0,calc((100vh-21rem)*2/3))_290px] xl:grid-cols-[1fr_minmax(0,calc((100vh-21rem)*2/3))_340px] lg:grid-rows-[minmax(0,1fr)] gap-4 lg:gap-6">
+    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_minmax(0,calc((100vh-13rem)*2/3))_290px] xl:grid-cols-[1fr_minmax(0,calc((100vh-13rem)*2/3))_340px] lg:grid-rows-[minmax(0,1fr)] gap-4 lg:gap-6">
       <!-- strip 8 foto -->
       <div class="flex flex-col min-h-0">
-        <div class="font-black tracking-widest text-sm">FOTO KAMU (<span x-text="shots.length"></span>)</div>
+        <h2 class="text-2xl lg:text-3xl font-black text-maroon-700 tracking-tight leading-none">ATUR FOTO DI FRAME</h2>
+        <div class="mt-3 flex items-center justify-between gap-2"><div class="font-black tracking-widest text-sm">FOTO KAMU (<span x-text="shots.length"></span>)</div><span class="bg-mustard border-[3px] border-maroon-950 rounded-full px-3 py-1 font-bold text-sm whitespace-nowrap">Sisa retake: <span x-text="state.retake_left"></span>/<span x-text="settings.max_retakes"></span></span></div>
         <p class="text-sm opacity-60">Ketuk foto untuk memasukkan ke slot yang dipilih</p>
         <div class="mt-3 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-2 xl:grid-cols-3 gap-2 lg:gap-3 lg:overflow-y-auto lg:pr-2 content-start min-h-0">
           <template x-for="(p,i) in shots" :key="i">
