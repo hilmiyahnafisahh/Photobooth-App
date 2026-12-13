@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // Kegiatan default berisi semua frame (migrasi berjalan sebelum frame ada)
-        $cat = \App\Models\EventCategory::firstOrCreate(['name' => 'Expo'], ['accent_color' => '#b31116', 'icon' => '🎓']);
+        $cat = \App\Models\EventCategory::firstOrCreate(['name' => 'Expo'], ['accent_color' => '#b31116']);
         $event = \App\Models\Event::firstOrCreate(['slug' => 'expo-capstone-project-2026'], [
             'event_category_id' => $cat->id, 'name' => 'Expo Capstone Project 2026', 'tagline' => 'Explore Limits',
             'date_text' => 'Selasa, 15 Desember 2026', 'hashtag' => '#ExpoCapstone2026',
@@ -49,7 +49,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // Kegiatan Campus Visit (off) dengan frame khususnya
-        $cvCat = \App\Models\EventCategory::firstOrCreate(['name' => 'Campus Visit'], ['accent_color' => '#1f6feb', 'icon' => '🏫']);
+        $cvCat = \App\Models\EventCategory::firstOrCreate(['name' => 'Campus Visit'], ['accent_color' => '#1f6feb']);
         $cv = \App\Models\Event::firstOrCreate(['slug' => 'campus-visit-d3-digital-accounting'], [
             'event_category_id' => $cvCat->id, 'name' => 'Campus Visit D3 Digital Accounting', 'tagline' => 'see you soon, maba 2027!',
             'location' => 'Telkom University', 'hashtag' => '#DigitalAccounting', 'is_active' => false,

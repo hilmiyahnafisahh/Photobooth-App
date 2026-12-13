@@ -10,20 +10,20 @@
     <div class="mt-5 -rotate-2 inline-block bg-lime border-[3px] border-maroon-950 rounded-xl px-4 font-script text-3xl shadow-popsm">Thank you!</div>
     <h1 class="mt-3 text-3xl font-black leading-tight">@if ($session->visitor_name)Halo, <span class="text-maroon-700">{{ $session->visitor_name }}</span>!<br>@endif Fotomu di <span class="text-maroon-700">{{ $session->event?->name ?? 'Photobooth D3 Digital Accounting' }}</span></h1>
     <img src="{{ route('download.view', [$session, 'final']) }}" class="mt-5 w-full rounded-xl border-[3px] border-maroon-950 shadow-pop">
-    <a href="{{ route('download.file', $session) }}" class="btn w-full mt-6 bg-maroon-700 text-cream text-lg py-4">⬇ Download Foto</a>
+    <a href="{{ route('download.file', $session) }}" class="btn w-full mt-6 bg-maroon-700 text-cream text-lg py-4">@include('partials.icon', ['n' => 'download']) Download Foto</a>
     @if ($session->live_path)
       <div class="mt-8 flex items-center gap-2"><span class="bg-lime border-[3px] border-maroon-950 rounded-full px-3 py-0.5 text-sm font-black">LIVE</span><span class="font-black text-xl">Live Photo</span></div>
       <video src="{{ route('download.view', [$session, 'live']) }}" poster="{{ route('download.view', [$session, 'final']) }}" autoplay muted loop playsinline preload="auto" controls class="mt-3 w-full rounded-xl border-[3px] border-maroon-950 shadow-pop"></video>
-      <a href="{{ route('download.live', $session) }}" class="btn w-full mt-6 bg-white text-lg py-4">⬇ Download Video</a>
+      <a href="{{ route('download.live', $session) }}" class="btn w-full mt-6 bg-white text-lg py-4">@include('partials.icon', ['n' => 'download']) Download Video</a>
     @endif
     @if ($session->gif_path)
       <div class="mt-8 flex items-center gap-2"><span class="bg-lime border-[3px] border-maroon-950 rounded-full px-3 py-0.5 text-sm font-black">GIF</span><span class="font-black text-xl">Foto Bergerak</span></div>
       <img src="{{ route('download.view', [$session, 'gif']) }}" class="mt-3 w-full rounded-xl border-[3px] border-maroon-950 shadow-pop">
-      <a href="{{ route('download.gif', $session) }}" class="btn w-full mt-6 bg-white text-lg py-4">⬇ Download GIF</a>
+      <a href="{{ route('download.gif', $session) }}" class="btn w-full mt-6 bg-white text-lg py-4">@include('partials.icon', ['n' => 'download']) Download GIF</a>
     @endif
     @if ($session->photos->count())
       <button type="button" id="dlAll" class="btn w-full mt-6 bg-lime text-lg py-4"
-              data-urls='@json($session->photos->map(fn ($p) => route('download.raw', [$session, $p]).'?dl=1')->values())'>⬇ Download Semua Foto per Take ({{ $session->photos->count() }})</button>
+              data-urls='@json($session->photos->map(fn ($p) => route('download.raw', [$session, $p]).'?dl=1')->values())'>@include('partials.icon', ['n' => 'download']) Download Semua Foto per Take ({{ $session->photos->count() }})</button>
       <p id="dlMsg" class="mt-2 text-xs opacity-70 text-center"></p>
       <details class="mt-4">
         <summary class="font-bold cursor-pointer">Lihat foto per take ({{ $session->photos->count() }})</summary>

@@ -8,7 +8,7 @@
   @forelse ($sessions as $s)
     <div class="panel !rounded-2xl !shadow-popsm p-3">
       <a href="{{ route('download', $s) }}" target="_blank"><img src="{{ route('download.view', [$s, 'final']) }}" class="rounded-lg border-2 border-maroon-950"></a>
-      <div class="mt-2 text-xs"><b class="text-sm">{{ $s->visitor_name ?? '—' }}</b><br>{{ $s->event?->name }}<br>{{ $s->frame->name }}@if ($s->live_path) · ✨Live @endif<br>{{ $s->created_at->timezone('Asia/Jakarta')->format('d M H:i') }} WIB · retake {{ $s->retake_used }}x</div>
+      <div class="mt-2 text-xs"><b class="text-sm">{{ $s->visitor_name ?? '—' }}</b><br>{{ $s->event?->name }}<br>{{ $s->frame->name }}@if ($s->live_path) · Live @endif<br>{{ $s->created_at->timezone('Asia/Jakarta')->format('d M H:i') }} WIB · retake {{ $s->retake_used }}x</div>
       <form method="POST" action="{{ route('admin.sessions.destroy', $s) }}" onsubmit="return confirm('Hapus sesi ini beserta fotonya?')" class="mt-2">@csrf @method('DELETE')
         <button class="text-xs font-bold text-maroon-700 underline">Hapus</button>
       </form>

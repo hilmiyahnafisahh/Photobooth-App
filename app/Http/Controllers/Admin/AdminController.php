@@ -48,14 +48,64 @@ class AdminController extends Controller
         return back()->with('ok', "Frame \"{$frame->name}\" ".($frame->is_active ? 'diaktifkan' : 'dinonaktifkan').'.');
     }
 
+    public function createFrame()
+    {
+        return view('admin.frame-create', ['events' => \App\Models\Event::orderByDesc('is_active')->orderBy('name')->get()]);
+    }
+
     public function storeFrame(Request $request)
+    {
+        $data = $this->frameData($request, true);
+        $frame = Frame::create($data + ['sort_order' => Frame::max('sort_order') + 1]);
+        if ($event = \App\Models\Event::find($request->input('event_id'))) {
+            $event->frames()->attach($frame->id, ['is_visible' => true, 'sort_order' => (int) $event->frames()->max('event_frame.sort_order') + 1]);
+        }
+        $msg = "Frame \"{$frame->name}\" ditambahkan".($event ? " ke {$event->name}." : ' ke Bank Frame.');
+        session()->flash('ok', $msg);
+
+        $to = $event ? route('admin.events.show', $event) : route('admin.frames');
+
+        return $request->expectsJson() ? response()->json(['redirect' => $to]) : redirect($to);
+    }
+
+    public function editFrame(Frame $frame)
+    {
+        $frame->load('events')->loadCount('sessions');
+
+        return view('admin.frame-edit', compact('frame'));
+    }
+
+    public function updateFrame(Request $request, Frame $frame)
+    {
+        $frame->update($this->frameData($request, false));
+        session()->flash('ok', "Frame \"{$frame->name}\" disimpan.");
+
+        return $request->expectsJson() ? response()->json(['redirect' => route('admin.frames.edit', $frame)]) : back();
+    }
+
+    public function destroyFrame(Frame $frame)
+    {
+        abort_if($frame->sessions()->exists(), 422, 'Frame sudah dipakai sesi foto.');
+        foreach ([$frame->image_path, $frame->thumbnail_path] as $p) {
+            if (str_starts_with($p, 'media/')) {
+                Storage::disk('public')->delete(substr($p, 6));
+            }
+        }
+        $frame->events()->detach();
+        $frame->delete();
+
+        return redirect()->route('admin.frames')->with('ok', 'Frame dihapus.');
+    }
+
+    private function frameData(Request $request, bool $new): array
     {
         $data = $request->validate([
             'name' => 'required|string|max:100',
-            'image' => 'required|image|mimes:png|dimensions:width=1200,height=1800|max:5120',
+            'image' => ($new ? 'required' : 'nullable').'|image|mimes:png|dimensions:width=1200,height=1800|max:8192',
+            'thumb' => 'nullable|image|mimes:png|max:2048',
             'slots' => 'required|json',
             'event_id' => 'nullable|exists:events,id',
-        ]);
+        ], ['image.dimensions' => 'Ukuran frame harus 1200×1800 px.', 'image.required' => 'Pilih file PNG frame.']);
         $slots = json_decode($data['slots'], true);
         validator(['slots' => $slots], [
             'slots' => 'required|array|min:1|max:10',
@@ -64,19 +114,15 @@ class AdminController extends Controller
             'slots.*.w' => 'required|integer|min:10|max:1200',
             'slots.*.h' => 'required|integer|min:10|max:1800',
             'slots.*.r' => 'nullable|numeric|between:-45,45',
-        ])->validate();
+        ], ['slots.min' => 'Tambahkan minimal 1 slot foto.', 'slots.max' => 'Maksimal 10 slot foto.'])->validate();
 
-        $path = $request->file('image')->store('frames-upload', 'public');
-        $frame = Frame::create([
-            'name' => $data['name'], 'image_path' => 'media/'.$path, 'thumbnail_path' => 'media/'.$path,
-            'slots' => $slots, 'sort_order' => Frame::max('sort_order') + 1,
-        ]);
-
-        if ($event = \App\Models\Event::find($data['event_id'] ?? null)) {
-            $event->frames()->attach($frame->id, ['is_visible' => true, 'sort_order' => (int) $event->frames()->max('event_frame.sort_order') + 1]);
+        $out = ['name' => $data['name'], 'slots' => $slots];
+        if ($request->hasFile('image')) {
+            $out['image_path'] = 'media/'.$request->file('image')->store('frames-upload', 'public');
+            $out['thumbnail_path'] = $request->hasFile('thumb') ? 'media/'.$request->file('thumb')->store('frames-upload', 'public') : $out['image_path'];
         }
 
-        return back()->with('ok', 'Frame ditambahkan.');
+        return $out;
     }
 
     public function settings()

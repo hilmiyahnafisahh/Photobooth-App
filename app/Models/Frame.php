@@ -10,6 +10,11 @@ class Frame extends Model
 
     protected $casts = ['slots' => 'array', 'is_active' => 'boolean'];
 
+    public function sessions()
+    {
+        return $this->hasMany(PhotoSession::class);
+    }
+
     public function events()
     {
         return $this->belongsToMany(Event::class)->withPivot('is_visible', 'sort_order');

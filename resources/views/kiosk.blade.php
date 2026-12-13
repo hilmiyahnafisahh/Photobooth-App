@@ -18,7 +18,7 @@
      class="fixed z-50 top-1 left-1/2 -translate-x-1/2 max-w-[95vw] whitespace-nowrap flex items-center gap-2 rounded-full border-[3px] border-maroon-950 px-3 lg:px-4 py-1 font-black text-sm lg:text-base shadow-popsm transition-colors"
      :class="idleLeft<=15 ? 'bg-maroon-700 text-cream animate-pulse' : 'bg-cream text-maroon-950'"
      :title="'Sentuh layar untuk menambah waktu'">
-  <span>⏱</span>
+  @include('partials.icon', ['n' => 'clock'])
   <span x-text="Math.floor(idleLeft/60)+':'+String(idleLeft%60).padStart(2,'0')"></span>
   <span class="hidden sm:inline font-semibold text-xs" x-text="idleLeft<=15 ? 'sentuh layar agar tidak kembali ke awal' : 'sebelum kembali ke awal'"></span>
 </div>
@@ -34,7 +34,7 @@
           <div>
             <div class="flex flex-wrap items-center gap-3">
               <div class="inline-block -rotate-3 bg-lime border-[3px] border-maroon-950 rounded-2xl px-4 lg:px-5 py-1 font-script text-3xl lg:text-4xl shadow-popsm">Welcome</div>
-              <span x-show="event.category" class="whitespace-nowrap rounded-full border-[3px] border-maroon-950 px-3 lg:px-4 py-1 text-sm lg:text-base font-bold text-cream bg-maroon-700" x-text="(event.icon || '') + ' ' + event.category"></span>
+              <span x-show="event.category" class="whitespace-nowrap rounded-full border-[3px] border-maroon-950 px-3 lg:px-4 py-1 text-sm lg:text-base font-bold text-cream bg-maroon-700" x-text="event.category"></span>
             </div>
             <img x-show="event.banner" :src="event.banner" class="mt-5 max-h-40 rounded-2xl border-[3px] border-maroon-950">
             <h1 class="mt-5 font-black leading-[.92] tracking-tight uppercase break-words text-maroon-700" :class="event.name.length > 28 ? 'text-4xl sm:text-5xl xl:text-6xl' : 'text-5xl sm:text-6xl xl:text-8xl'" x-text="event.name"></h1>
@@ -54,9 +54,9 @@
     </div>
     <div class="flex flex-col gap-8">
       <div class="panel p-6 lg:p-8 flex-1 flex flex-col items-center justify-center text-center">
-        <div class="text-6xl lg:text-8xl">📸</div>
+        <div class="text-maroon-700">@include('partials.icon', ['n' => 'camera', 'size' => 'w-16 h-16 lg:w-24 lg:h-24'])</div>
         <h2 class="mt-4 text-3xl font-black">Siap berfoto?</h2>
-        <p class="mt-2 font-medium opacity-70">Pilih frame, berpose, lalu scan QR untuk ambil fotomu<span x-show="settings.live_enabled"> — lengkap dengan ✨ Live Photo</span>.</p>
+        <p class="mt-2 font-medium opacity-70">Pilih frame, berpose, lalu scan QR untuk ambil fotomu<span x-show="settings.live_enabled"> — lengkap dengan Live Photo</span>.</p>
         <button class="btn mt-6 lg:mt-8 bg-maroon-700 text-cream text-xl lg:text-2xl px-10 lg:px-12 py-4 lg:py-5" :disabled="!event || !frames.length" @click="screen='name'; $nextTick(() => $refs.name.focus())">Mulai Foto →</button>
       </div>
       <div class="grid grid-cols-3 gap-2 lg:gap-4 text-center font-bold text-sm lg:text-base">
@@ -125,7 +125,7 @@
     <header class="flex flex-wrap items-center justify-between gap-3">
       <button class="btn bg-white w-11 h-11 lg:w-14 lg:h-14 !p-0 text-xl lg:text-2xl" @click="screen='frames'">←</button>
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">SEBELUM MULAI</h2>
-      <span class="bg-cream border-[3px] border-maroon-950 rounded-full px-5 py-2 font-bold">📷 <span x-text="frame?.name"></span></span>
+      <span class="bg-cream border-[3px] border-maroon-950 rounded-full px-5 py-2 font-bold inline-flex items-center gap-2">@include('partials.icon', ['n' => 'camera']) <span x-text="frame?.name"></span></span>
     </header>
     <div class="mt-6 lg:mt-8 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 lg:gap-10 items-center">
       <ol class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-6">
@@ -137,9 +137,9 @@
         </template>
       </ol>
       <div class="text-center">
-        <div class="hidden lg:block text-7xl">🤳</div>
+        <div class="hidden lg:block text-7xl text-maroon-700">@include('partials.icon', ['n' => 'camera', 'size' => 'w-20 h-20'])</div>
         <p class="mt-4 font-bold text-lg">Sudah siap? Rapikan posisi, lalu tekan mulai.</p>
-        <button class="btn mt-4 lg:mt-6 w-full bg-maroon-700 text-cream text-xl lg:text-2xl py-4 lg:py-5" :disabled="busy" @click="beginShoot()">▶ Mulai</button>
+        <button class="btn mt-4 lg:mt-6 w-full bg-maroon-700 text-cream text-xl lg:text-2xl py-4 lg:py-5" :disabled="busy" @click="beginShoot()">Mulai</button>
       </div>
     </div>
   </section>
@@ -149,7 +149,7 @@
     <header class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">TAKE PHOTOS</h2>
       <div class="flex flex-wrap gap-2 lg:gap-3 font-bold text-sm lg:text-base">
-        <span class="bg-cream border-[3px] border-maroon-950 rounded-full px-5 py-2">📷 <span x-text="frame?.name"></span></span>
+        <span class="bg-cream border-[3px] border-maroon-950 rounded-full px-5 py-2 inline-flex items-center gap-2">@include('partials.icon', ['n' => 'camera']) <span x-text="frame?.name"></span></span>
         <span class="bg-lime border-[3px] border-maroon-950 rounded-full px-5 py-2">Sisa retake: <span x-text="state.retake_left"></span></span>
       </div>
     </header>
@@ -178,7 +178,7 @@
       </div>
       <div class="hidden lg:flex flex-col justify-center gap-5 text-center">
         <div class="font-black text-2xl">SMILE, YOU'RE<br>ON CAMERA!</div>
-        <p class="font-medium opacity-70">Kamera jepret otomatis setelah hitungan <span x-text="state.countdown_seconds"></span> detik. Tunjukkan gaya terbaikmu ✨</p>
+        <p class="font-medium opacity-70">Kamera jepret otomatis setelah hitungan <span x-text="state.countdown_seconds"></span> detik. Tunjukkan gaya terbaikmu!</p>
         
       </div>
     </div>
@@ -205,7 +205,7 @@
               <span class="absolute top-1 left-1 bg-maroon-950 text-cream text-xs font-bold rounded-full px-2" x-text="i+1"></span>
               <template x-for="si in usedIn(i)"><span class="absolute bottom-1 left-1 bg-lime border-2 border-maroon-950 text-xs font-black rounded-full px-2 mr-1" x-text="'slot '+(si+1)"></span></template>
               <button class="absolute top-1 right-1 bg-cream border-2 border-maroon-950 rounded-full w-8 h-8 font-black text-sm" title="Ulangi foto ini"
-                      :disabled="state.retake_left<=0 || busy" :class="state.retake_left<=0 ? 'opacity-30' : ''" @click.stop="retake(i)">↻</button>
+                      :disabled="state.retake_left<=0 || busy" :class="state.retake_left<=0 ? 'opacity-30' : ''" @click.stop="retake(i)">@include('partials.icon', ['n' => 'retake', 'size' => 'w-4 h-4'])</button>
             </div>
           </template>
         </div>
@@ -236,7 +236,7 @@
           <div class="mt-5 font-black text-sm tracking-widest">GESER</div>
           <p class="text-xs opacity-60">Seret foto di preview, atau pakai tombol</p>
           <button x-show="settings.live_enabled" class="btn w-full mt-3 bg-lime py-2 touch-none" @pointerdown.prevent="playLive()" @pointerup="stopLive()" @pointerleave="stopLive()" @pointercancel="stopLive()"
-                  x-text="livePlaying ? '✨ Live diputar… lepas untuk berhenti' : '✨ Tahan untuk lihat Live'"></button>
+                  x-text="livePlaying ? 'Live diputar… lepas untuk berhenti' : 'Tahan untuk lihat Live'"></button>
           <div class="mt-3 grid grid-cols-3 gap-2 w-40 mx-auto">
             <span></span><button class="btn bg-white h-11 !p-0" @click="nudge(0,-1)">↑</button><span></span>
             <button class="btn bg-white h-11 !p-0" @click="nudge(-1,0)">←</button>
@@ -265,9 +265,9 @@
   <section x-show="screen==='result'" x-cloak class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8 min-h-0">
     <div class="panel bg-cream p-4 lg:p-6 flex flex-col items-center justify-center gap-4 min-h-0">
       <div x-show="gifUrl || liveUrl" class="flex gap-2">
-        <button class="btn !shadow-popsm px-5 py-1" :class="view==='photo'?'bg-maroon-950 text-cream':'bg-white'" @click="view='photo'">📷 Foto</button>
-        <button x-show="liveUrl" class="btn !shadow-popsm px-5 py-1" :class="view==='live'?'bg-maroon-950 text-cream':'bg-white'" @click="view='live'">✨ Live</button>
-        <button x-show="gifUrl" class="btn !shadow-popsm px-5 py-1" :class="view==='gif'?'bg-maroon-950 text-cream':'bg-white'" @click="view='gif'">🎞 GIF</button>
+        <button class="btn !shadow-popsm px-5 py-1" :class="view==='photo'?'bg-maroon-950 text-cream':'bg-white'" @click="view='photo'">Foto</button>
+        <button x-show="liveUrl" class="btn !shadow-popsm px-5 py-1" :class="view==='live'?'bg-maroon-950 text-cream':'bg-white'" @click="view='live'">Live</button>
+        <button x-show="gifUrl" class="btn !shadow-popsm px-5 py-1" :class="view==='gif'?'bg-maroon-950 text-cream':'bg-white'" @click="view='gif'">GIF</button>
       </div>
       <img x-show="view!=='live'" :src="view==='gif' ? gifUrl : finalUrl" class="max-h-[60vh] lg:max-h-[68vh] max-w-full rounded-xl border-[3px] border-maroon-950 shadow-pop">
       <video x-show="view==='live'" :src="liveUrl" autoplay muted loop playsinline class="max-h-[60vh] lg:max-h-[68vh] max-w-full rounded-xl border-[3px] border-maroon-950 shadow-pop"></video>
@@ -281,7 +281,7 @@
       <div class="relative mt-6 p-4 bg-white rounded-2xl border-[3px] border-maroon-950 shadow-pop"><div x-ref="qr"></div>
         <span x-show="qrDummy" class="absolute -top-4 -right-4 rotate-6 bg-lime border-[3px] border-maroon-950 rounded-full px-3 py-1 text-sm font-black">QR DEMO</span></div>
       <div class="mt-6 lg:mt-8 flex flex-wrap justify-center gap-3 lg:gap-4">
-        <button class="btn bg-white px-6 lg:px-8 py-3 lg:py-4 text-lg" @click="printFinal()">🖨️ Cetak</button>
+        <button class="btn bg-white px-6 lg:px-8 py-3 lg:py-4 text-lg" @click="printFinal()">@include('partials.icon', ['n' => 'printer']) Cetak</button>
         <button class="btn bg-maroon-700 text-cream px-6 lg:px-8 py-3 lg:py-4 text-lg" @click="reset()">Selesai ✓</button>
       </div>
       <p class="mt-6 text-sm opacity-60">Kembali ke awal otomatis dalam <span x-text="idleLeft"></span> detik</p>

@@ -23,11 +23,33 @@ class EventController extends Controller
         ]);
     }
 
+    public function create()
+    {
+        return view('admin.event-create', [
+            'events' => Event::withCount('frames')->orderByDesc('is_active')->latest()->get(),
+            'categories' => EventCategory::orderBy('name')->get(),
+        ]);
+    }
+
     public function store(Request $request)
     {
+        $request->validate(['copy_frames_from' => 'nullable|exists:events,id', 'activate_now' => 'nullable|boolean']);
         $event = Event::create($this->validated($request) + ['slug' => $this->slug($request->input('name'))]);
 
-        return redirect()->route('admin.events.show', $event)->with('ok', 'Kegiatan dibuat. Sekarang tambahkan frame-nya.');
+        if ($src = Event::find($request->input('copy_frames_from'))) {
+            $event->frames()->attach($src->frames->mapWithKeys(fn ($f) => [$f->id => ['is_visible' => $f->pivot->is_visible, 'sort_order' => $f->pivot->sort_order]])->all());
+        }
+        $msg = $event->frames()->exists() ? 'Kegiatan dibuat dengan '.$event->frames()->count().' frame.' : 'Kegiatan dibuat. Sekarang tambahkan frame-nya di bawah.';
+        if ($request->boolean('activate_now')) {
+            if ($event->visibleFrames()->exists()) {
+                $this->svc->activate($event);
+                $msg .= ' Sekarang tampil di kiosk.';
+            } else {
+                $msg .= ' Belum bisa tampil di kiosk karena belum ada frame.';
+            }
+        }
+
+        return redirect()->route('admin.events.show', $event)->with('ok', $msg);
     }
 
     public function show(Event $event)

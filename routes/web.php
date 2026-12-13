@@ -36,6 +36,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/events', [EventController::class, 'index'])->name('events');
+    Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
     Route::post('/events', [EventController::class, 'store'])->name('events.store');
     Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
     Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
@@ -49,7 +50,11 @@ Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admi
     Route::post('/categories', [EventController::class, 'storeCategory'])->name('categories.store');
     Route::delete('/categories/{category}', [EventController::class, 'destroyCategory'])->name('categories.destroy');
     Route::get('/frames', [AdminController::class, 'frames'])->name('frames');
+    Route::get('/frames/create', [AdminController::class, 'createFrame'])->name('frames.create');
     Route::post('/frames', [AdminController::class, 'storeFrame'])->name('frames.store');
+    Route::get('/frames/{frame}/edit', [AdminController::class, 'editFrame'])->name('frames.edit');
+    Route::put('/frames/{frame}', [AdminController::class, 'updateFrame'])->name('frames.update');
+    Route::delete('/frames/{frame}', [AdminController::class, 'destroyFrame'])->name('frames.destroy');
     Route::patch('/frames/{frame}/toggle', [AdminController::class, 'toggleFrame'])->name('frames.toggle');
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::put('/settings', [AdminController::class, 'saveSettings'])->name('settings.save');

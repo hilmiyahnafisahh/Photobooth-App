@@ -48,7 +48,7 @@ class KioskController extends Controller
             'event' => [
                 'id' => $event->id, 'name' => $event->name, 'tagline' => $event->tagline,
                 'date_text' => $event->date_text, 'location' => $event->location, 'hashtag' => $event->hashtag,
-                'category' => $event->category?->name, 'icon' => $event->category?->icon,
+                'category' => $event->category?->name,
                 'accent' => $event->accent(), 'banner' => $event->banner_path ? asset('media/'.$event->banner_path) : null,
             ],
             'frames' => $frames,

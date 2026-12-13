@@ -330,4 +330,32 @@ class PhotoSessionTest extends TestCase
         $this->assertNull(User::find($this->op->id));
         $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Frame di kiosk');
     }
+
+    public function test_create_event_with_copied_frames_and_upload_edit_delete_frame(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $src = $this->newEvent('Sumber');
+        $this->actingAs($admin)->post('/admin/events', ['name' => 'Seminar Baru', 'event_category_id' => EventCategory::first()->id,
+            'location' => 'Aula', 'hashtag' => '#Sem', 'copy_frames_from' => $src->id, 'activate_now' => 1])->assertRedirect();
+        $ev = Event::where('name', 'Seminar Baru')->first();
+        $this->assertSame('Aula', $ev->location);
+        $this->assertTrue($ev->fresh()->is_active);
+        $this->assertSame(1, $ev->frames()->count());
+
+        $slots = json_encode([['x' => 10, 'y' => 10, 'w' => 500, 'h' => 500, 'r' => 0]]);
+        $img = \Illuminate\Http\UploadedFile::fake()->image('f.png', 1200, 1800);
+        $this->actingAs($admin)->postJson('/admin/frames', ['name' => 'Baru', 'slots' => $slots, 'event_id' => $ev->id, 'image' => $img])->assertOk()->assertJsonStructure(['redirect']);
+        $f = Frame::where('name', 'Baru')->first();
+        $this->assertSame(2, $ev->frames()->count());
+        $this->actingAs($admin)->get("/admin/frames/{$f->id}/edit")->assertOk();
+        $this->actingAs($admin)->putJson("/admin/frames/{$f->id}", ['name' => 'Baru 2', 'slots' => json_encode([])])->assertStatus(422);
+        $this->actingAs($admin)->putJson("/admin/frames/{$f->id}", ['name' => 'Baru 2', 'slots' => $slots])->assertOk();
+        $this->assertSame('Baru 2', $f->fresh()->name);
+        $this->actingAs($admin)->postJson('/admin/frames', ['name' => 'Salah', 'slots' => $slots, 'image' => \Illuminate\Http\UploadedFile::fake()->image('x.png', 500, 500)])->assertStatus(422);
+        $this->actingAs($admin)->delete("/admin/frames/{$f->id}")->assertRedirect();
+        $this->assertNull(Frame::find($f->id));
+        $this->actingAs($admin)->get('/admin/events/create')->assertOk()->assertSee('Salin frame dari kegiatan lain');
+        $this->actingAs($admin)->get('/admin/frames/create')->assertOk()->assertSee('Deteksi slot otomatis');
+    }
 }
