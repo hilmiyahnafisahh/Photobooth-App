@@ -32,9 +32,9 @@
   <button class="btn bg-maroon-700 text-cream px-6 py-2 mt-4">Tambahkan</button>
 </form>
 @endif
-<form method="POST" action="{{ route('admin.events.update', $event) }}" enctype="multipart/form-data" class="panel p-5 lg:p-6 mt-8 max-w-3xl grid grid-cols-1 sm:grid-cols-2 gap-4">@csrf @method('PUT')
-  <h2 class="font-black text-xl sm:col-span-2">Detail &amp; aturan</h2>
+<form method="POST" action="{{ route('admin.events.update', $event) }}" enctype="multipart/form-data" class="panel p-5 lg:p-8 mt-8">@csrf @method('PUT')
+  <h2 class="font-black text-xl mb-6">Detail &amp; aturan</h2>
   @include('admin.partials.event-fields', ['event' => $event])
-  <button class="btn bg-maroon-700 text-cream px-8 py-3 sm:col-span-2 justify-self-start">Simpan</button>
+  <div class="flex justify-end pt-6 border-t-[3px] border-maroon-950/10"><button class="btn bg-maroon-700 text-cream px-8 py-3">Simpan</button></div>
 </form>
 @endsection

@@ -25,6 +25,8 @@
 
 <div class="relative z-10 min-h-screen [@media(min-width:1024px)_and_(min-height:800px)]:h-screen p-3 pt-10 pb-12 sm:p-6 sm:pt-12 lg:p-10 lg:pt-14 lg:pb-14 flex flex-col">
 
+
+
   <!-- ============ START ============ -->
   <section x-show="screen==='start'" x-cloak class="flex-1 grid lg:grid-cols-[1.2fr_1fr] gap-4 lg:gap-8">
     <div class="panel bg-cream p-5 sm:p-8 lg:p-10 flex flex-col relative overflow-hidden min-h-[55vh] lg:min-h-0">
@@ -48,27 +50,30 @@
             <p class="mt-4 text-xl font-semibold">Admin belum mengaktifkan kegiatan. Buka menu Admin → Kegiatan lalu klik <b>Aktifkan</b>.</p></div>
         </template>
       </div>
-      <p class="relative z-10 mt-6 lg:mt-0 text-xs opacity-60 sm:max-w-[60%]">Foto disimpan untuk dokumentasi acara dan dihapus otomatis setelah masa berlaku link download.</p>
       <div class="hidden sm:block absolute -right-16 -bottom-16 w-48 h-48 rounded-full bg-blush border-[3px] border-maroon-950 z-0"></div>
       <div class="hidden sm:block absolute z-10 right-6 bottom-6 font-mono text-sm rotate-[-8deg] bg-white border-2 border-maroon-950 rounded-lg px-3 py-1">debit = kredit ✓</div>
     </div>
-    <div class="flex flex-col gap-8">
-      <div class="panel p-6 lg:p-8 flex-1 flex flex-col items-center justify-center text-center">
-        <div class="text-maroon-700">@include('partials.icon', ['n' => 'camera', 'size' => 'w-16 h-16 lg:w-24 lg:h-24'])</div>
-        <h2 class="mt-4 text-3xl font-black">Siap berfoto?</h2>
-        <p class="mt-2 font-medium opacity-70">Pilih frame, berpose, lalu scan QR untuk ambil fotomu<span x-show="settings.live_enabled"> — lengkap dengan Live Photo</span>.</p>
-        <button class="btn mt-6 lg:mt-8 bg-maroon-700 text-cream text-xl lg:text-2xl px-10 lg:px-12 py-4 lg:py-5" :disabled="!event || !frames.length" @click="screen='name'; $nextTick(() => $refs.name.focus())">Mulai Foto →</button>
-      </div>
-      <div class="grid grid-cols-3 gap-2 lg:gap-4 text-center font-bold text-sm lg:text-base">
-        <template x-for="(t,i) in ['Pilih frame','Berpose!','Scan QR']">
-          <div class="panel !rounded-2xl !shadow-popsm py-4"><div class="text-3xl font-black text-maroon-700" x-text="i+1"></div><div x-text="t"></div></div>
+    <div class="panel p-6 lg:p-8 flex flex-col items-center justify-center text-center overflow-hidden">
+      <!-- etalase frame kegiatan -->
+      <div class="relative w-full h-56 sm:h-64 lg:h-auto lg:flex-1 lg:min-h-[14rem] max-h-[26rem]">
+        <template x-for="(fr,i) in frames.slice(0,3)" :key="fr.id">
+          <img :src="fr.thumb" alt="" class="absolute top-1/2 left-1/2 h-[88%] w-auto rounded-xl border-[3px] border-maroon-950 bg-white shadow-pop transition"
+               :style="`transform:translate(-50%,-50%) translateX(${[0,-62,62][i]}%) rotate(${[0,-9,9][i]}deg) scale(${i?0.86:1});z-index:${3-i}`">
         </template>
+        <div x-show="!frames.length" class="absolute inset-0 grid place-items-center text-maroon-700">@include('partials.icon', ['n' => 'camera', 'size' => 'w-20 h-20'])</div>
       </div>
+      <div class="mt-6 flex flex-wrap justify-center gap-2 text-sm font-bold">
+        <span class="rounded-full border-[3px] border-maroon-950 bg-lime px-3 py-1" x-text="frames.length + ' pilihan frame'"></span>
+        <span x-show="settings.live_enabled" class="rounded-full border-[3px] border-maroon-950 bg-white px-3 py-1">Live Photo &amp; GIF</span>
+        <span class="rounded-full border-[3px] border-maroon-950 bg-white px-3 py-1">Ambil via QR</span>
+      </div>
+      <button class="btn mt-6 bg-maroon-700 text-cream text-xl lg:text-2xl px-10 lg:px-12 py-4 lg:py-5" :disabled="!event || !frames.length" @click="screen='name'; $nextTick(() => $refs.name.focus())">Mulai Foto →</button>
     </div>
   </section>
 
   <!-- ============ ISI NAMA ============ -->
   <section x-show="screen==='name'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-10 flex flex-col min-h-0">
+    @include('partials.kiosk-steps')
     <header class="flex flex-wrap items-center justify-between gap-3">
       <button class="btn bg-white w-11 h-11 lg:w-14 lg:h-14 !p-0 text-xl lg:text-2xl" @click="screen='start'">←</button>
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">KENALAN DULU, YUK!</h2>
@@ -87,6 +92,7 @@
 
   <!-- ============ PILIH FRAME ============ -->
   <section x-show="screen==='frames'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
+    @include('partials.kiosk-steps')
     <header class="flex flex-wrap items-center justify-between gap-3 lg:gap-6">
       <button class="btn bg-white w-11 h-11 lg:w-14 lg:h-14 !p-0 text-xl lg:text-2xl" @click="screen='name'">←</button>
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">PILIH FRAME <span class="text-maroon-950 text-2xl align-middle" x-text="'· ' + visitorName.trim()"></span></h2>
@@ -96,11 +102,11 @@
         </template>
       </div>
     </header>
-    <div class="mt-4 lg:mt-6 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4 lg:gap-8">
-      <div class="lg:overflow-y-auto lg:pr-4 pb-4 grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5 lg:gap-8 content-start">
+    <div class="mt-4 lg:mt-6 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_340px] lg:grid-rows-[minmax(0,1fr)] gap-4 lg:gap-8">
+      <div class="lg:min-h-0 lg:overflow-y-auto lg:pr-4 pb-4 grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5 lg:gap-8 content-start">
         <template x-for="fr in frames.filter(f=>filter==='all'||f.count===filter)" :key="fr.id">
           <button @click="frame=fr" class="relative rounded-2xl lg:rounded-3xl border-[3px] border-maroon-950 bg-blush p-2 sm:p-4 transition hover:-translate-y-1 text-left"
-                  :class="frame?.id===fr.id ? 'ring-4 ring-lime shadow-pop -translate-y-1' : 'shadow-popsm'">
+                  :class="frame?.id===fr.id ? 'ring-4 ring-mustard shadow-pop -translate-y-1' : 'shadow-popsm'">
             <img :src="fr.thumb" class="w-full rounded-xl bg-white border-2 border-maroon-950/20">
             <span class="absolute top-3 right-3 sm:top-6 sm:right-6 bg-maroon-950 text-cream text-xs sm:text-sm font-bold rounded-full px-2 sm:px-3 py-1" x-text="fr.count+' foto'"></span>
             <span x-show="frame?.id===fr.id" class="absolute top-6 left-6 bg-lime border-2 border-maroon-950 rounded-full w-9 h-9 grid place-items-center font-black">✓</span>
@@ -108,10 +114,10 @@
           </button>
         </template>
       </div>
-      <aside class="sticky bottom-2 lg:static rounded-3xl bg-cream border-[3px] border-maroon-950 p-4 lg:p-6 flex flex-col shadow-pop lg:shadow-none">
+      <aside class="sticky bottom-2 lg:static lg:min-h-0 rounded-3xl bg-cream border-[3px] border-maroon-950 p-4 lg:p-6 flex flex-col shadow-pop lg:shadow-none">
         <div class="hidden lg:block font-black tracking-widest text-sm">FRAME TERPILIH</div>
-        <div class="hidden lg:grid flex-1 place-items-center mt-4">
-          <template x-if="frame"><img :src="frame.thumb" class="max-h-[46vh] rounded-xl border-[3px] border-maroon-950 shadow-pop bg-white"></template>
+        <div class="hidden lg:flex flex-1 min-h-0 items-center justify-center mt-4">
+          <template x-if="frame"><img :src="frame.thumb" class="max-h-full max-w-full object-contain rounded-xl border-[3px] border-maroon-950 shadow-pop bg-white"></template>
           <template x-if="!frame"><div class="text-center opacity-50 font-semibold">Ketuk salah satu frame</div></template>
         </div>
         <div class="lg:mt-4 font-bold text-center text-sm lg:text-base" x-text="frame ? frame.name + ' · ' + takeCount(frame) + ' take' : ''"></div>
@@ -122,6 +128,7 @@
 
   <!-- ============ INSTRUKSI ============ -->
   <section x-show="screen==='guide'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-10 flex flex-col min-h-0">
+    @include('partials.kiosk-steps')
     <header class="flex flex-wrap items-center justify-between gap-3">
       <button class="btn bg-white w-11 h-11 lg:w-14 lg:h-14 !p-0 text-xl lg:text-2xl" @click="screen='frames'">←</button>
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">SEBELUM MULAI</h2>
@@ -146,6 +153,7 @@
 
   <!-- ============ FOTO ============ -->
   <section x-show="screen==='shoot'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
+    @include('partials.kiosk-steps')
     <header class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">TAKE PHOTOS</h2>
       <div class="flex flex-wrap gap-2 lg:gap-3 font-bold text-sm lg:text-base">
@@ -186,16 +194,17 @@
 
   <!-- ============ EDIT ============ -->
   <section x-show="screen==='review'" x-cloak class="flex-1 panel p-4 sm:p-6 lg:p-8 flex flex-col min-h-0">
+    @include('partials.kiosk-steps')
     <header class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-maroon-700 tracking-tight">ATUR FOTO DI FRAME</h2>
-      <span class="bg-lime border-[3px] border-maroon-950 rounded-full px-4 lg:px-5 py-1.5 lg:py-2 font-bold text-sm lg:text-base">Sisa retake: <span x-text="state.retake_left"></span>/<span x-text="settings.max_retakes"></span></span>
+      <span class="bg-mustard border-[3px] border-maroon-950 rounded-full px-4 lg:px-5 py-1.5 lg:py-2 font-bold text-sm lg:text-base">Sisa retake: <span x-text="state.retake_left"></span>/<span x-text="settings.max_retakes"></span></span>
     </header>
-    <div class="mt-4 lg:mt-6 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_auto_290px] xl:grid-cols-[1fr_auto_380px] gap-4 lg:gap-6 content-start lg:items-start">
+    <div class="mt-4 lg:mt-5 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_minmax(0,calc((100vh-21rem)*2/3))_290px] xl:grid-cols-[1fr_minmax(0,calc((100vh-21rem)*2/3))_340px] lg:grid-rows-[minmax(0,1fr)] gap-4 lg:gap-6">
       <!-- strip 8 foto -->
       <div class="flex flex-col min-h-0">
         <div class="font-black tracking-widest text-sm">FOTO KAMU (<span x-text="shots.length"></span>)</div>
-        <p class="text-sm opacity-60">Ketuk foto untuk memasukkan ke slot <b x-text="'#'+(sel+1)"></b></p>
-        <div class="mt-3 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-2 xl:grid-cols-3 gap-2 lg:gap-3 lg:overflow-y-auto lg:pr-2 content-start min-h-0 lg:max-h-[calc(100vh-20rem)]">
+        <p class="text-sm opacity-60">Ketuk foto untuk memasukkan ke slot yang dipilih</p>
+        <div class="mt-3 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-2 xl:grid-cols-3 gap-2 lg:gap-3 lg:overflow-y-auto lg:pr-2 content-start min-h-0">
           <template x-for="(p,i) in shots" :key="i">
             <div class="relative">
               <button class="block w-full aspect-[4/3] rounded-xl border-[3px] overflow-hidden"
@@ -211,45 +220,32 @@
         </div>
       </div>
       <!-- canvas -->
-      <div class="order-first lg:order-none grid place-items-center min-h-0 bg-cream rounded-3xl border-[3px] border-maroon-950 p-3 lg:p-4 overflow-hidden">
-        <canvas x-ref="preview" width="1200" height="1800" class="h-[60vh] lg:h-[calc(100vh-18rem)] lg:min-h-[380px] max-h-[1100px] aspect-[2/3] w-auto max-w-full object-contain rounded-xl shadow-pop touch-none cursor-grab"
+      <div class="order-first lg:order-none flex flex-col items-center gap-2 min-h-0 bg-cream rounded-3xl border-[3px] border-maroon-950 p-3 overflow-hidden">
+        <div class="flex gap-2 shrink-0">
+          <template x-for="m in (settings.live_enabled ? [['photo','Foto'],['live','Live'],['gif','GIF']] : [['photo','Foto']])" :key="m[0]">
+            <button class="btn !shadow-popsm px-4 py-1 text-sm" :class="previewMode===m[0]?'bg-maroon-950 text-cream':'bg-white'" @click="setPreview(m[0])" x-text="m[1]"></button>
+          </template>
+        </div>
+        <canvas x-ref="preview" width="1200" height="1800" class="h-[60vh] lg:h-auto lg:w-full lg:flex-1 lg:min-h-0 aspect-[2/3] w-auto max-w-full object-contain rounded-xl shadow-pop touch-none cursor-grab"
                 @pointerdown="dragStart($event)" @pointermove="dragMove($event)" @pointerup="drag=null" @pointerleave="drag=null"
                 @wheel.prevent="setZoom(layout[sel].zoom - $event.deltaY/800)"></canvas>
+        <p class="shrink-0 text-xs font-semibold opacity-70 text-center" x-text="previewMode==='photo' ? 'Tap foto di frame untuk ganti slot · seret untuk geser' : 'Pratinjau ' + (previewMode==='live' ? 'Live Photo' : 'GIF') + ' · tekan Foto untuk kembali mengatur'"></p>
       </div>
       <!-- kontrol -->
-      <aside class="flex flex-col gap-4 lg:gap-5 min-h-0 lg:overflow-y-auto lg:pr-1 lg:max-h-[calc(100vh-15rem)]">
-        <div>
-          <div class="font-black tracking-widest text-sm">SLOT FOTO</div>
-          <div class="mt-3 flex flex-wrap gap-2">
-            <template x-for="(l,i) in layout" :key="i">
-              <button class="btn !shadow-popsm w-12 h-12 !p-0" :class="sel===i?'bg-maroon-950 text-cream':'bg-white'" @click="sel=i; compose()" x-text="i+1"></button>
-            </template>
-          </div>
-        </div>
-        <div class="rounded-3xl bg-cream border-[3px] border-maroon-950 p-5">
+      <aside class="flex flex-col gap-4 min-h-0">
+        <div class="rounded-3xl bg-cream border-[3px] border-maroon-950 p-4 lg:p-5">
           <div class="flex justify-between font-black text-sm tracking-widest"><span>ZOOM</span><span x-text="Math.round((layout[sel]?.zoom||1)*100)+'%'"></span></div>
           <div class="mt-3 flex items-center gap-3">
             <button class="btn bg-white w-11 h-11 !p-0 text-xl" @click="setZoom(layout[sel].zoom-0.1)">−</button>
             <input type="range" min="1" max="3" step="0.01" class="flex-1 accent-maroon-800" :value="layout[sel]?.zoom" @input="setZoom(+$event.target.value)">
             <button class="btn bg-white w-11 h-11 !p-0 text-xl" @click="setZoom(layout[sel].zoom+0.1)">+</button>
           </div>
-          <div class="mt-5 font-black text-sm tracking-widest">GESER</div>
-          <p class="text-xs opacity-60">Seret foto di preview, atau pakai tombol</p>
-          <button x-show="settings.live_enabled" class="btn w-full mt-3 bg-lime py-2 touch-none" @pointerdown.prevent="playLive()" @pointerup="stopLive()" @pointerleave="stopLive()" @pointercancel="stopLive()"
-                  x-text="livePlaying ? 'Live diputar… lepas untuk berhenti' : 'Tahan untuk lihat Live'"></button>
-          <div class="mt-3 grid grid-cols-3 gap-2 w-40 mx-auto">
-            <span></span><button class="btn bg-white h-11 !p-0" @click="nudge(0,-1)">↑</button><span></span>
-            <button class="btn bg-white h-11 !p-0" @click="nudge(-1,0)">←</button>
-            <button class="btn bg-white h-11 !p-0 text-xs" @click="resetSlot()">Reset</button>
-            <button class="btn bg-white h-11 !p-0" @click="nudge(1,0)">→</button>
-            <span></span><button class="btn bg-white h-11 !p-0" @click="nudge(0,1)">↓</button><span></span>
-          </div>
         </div>
         <div>
           <div class="font-black tracking-widest text-sm">EFEK FOTO</div>
-          <div class="mt-3 grid grid-cols-3 gap-3">
+          <div class="mt-3 grid grid-cols-3 gap-2">
             <template x-for="f in filters">
-              <button class="btn !shadow-popsm py-2" :class="fx===f.id?'bg-maroon-950 text-cream':'bg-white'" @click="fx=f.id; compose()" x-text="f.label"></button>
+              <button class="btn !shadow-popsm py-2" :class="fx===f.id?'bg-maroon-950 text-cream':'bg-white'" @click="stopLive(); fx=f.id; compose()" x-text="f.label"></button>
             </template>
           </div>
         </div>
@@ -302,7 +298,7 @@ function booth() {
     event: @json($payload['event']), frames: @json($payload['frames']), settings: @json($payload['rules']), version: @json($payload['version']),
     screen: 'start', filter: 'all', frame: null, state: {}, shots: [], current: 0,
     phase: 'idle', count: 0, flash: false, busy: false, error: '', camError: '',
-    visitorName: '', nameError: '', fx: 'normal', finalUrl: '', expiresAt: '', qrDummy: false, gifUrl: '', liveUrl: '', view: 'photo', livePlaying: false, busyText: '', layout: [], sel: 0, drag: null, imgCache: {}, raf: 0, idleLeft: 0, idleTimer: null, stream: null,
+    visitorName: '', nameError: '', fx: 'normal', finalUrl: '', expiresAt: '', qrDummy: false, gifUrl: '', liveUrl: '', view: 'photo', livePlaying: false, previewMode: 'photo', busyText: '', layout: [], sel: 0, drag: null, imgCache: {}, raf: 0, idleLeft: 0, idleTimer: null, stream: null,
     filters: [{id:'normal',label:'Normal',css:'none'},{id:'bw',label:'B&W',css:'grayscale(1) contrast(1.1)'},{id:'warm',label:'Warm',css:'sepia(.35) saturate(1.3)'}],
     csrf: document.querySelector('meta[name=csrf-token]').content,
 
@@ -504,8 +500,8 @@ function booth() {
     redraw() { cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.compose()); },
 
     usedIn(shot) { return this.layout.map((l, i) => l.shot === shot ? i : -1).filter(i => i >= 0); },
-    assign(shot) { Object.assign(this.layout[this.sel], { shot, zoom: 1, ox: 0, oy: 0 }); this.redraw(); },
-    setZoom(z) { this.layout[this.sel].zoom = Math.max(1, Math.min(3, z)); this.redraw(); },
+    assign(shot) { if (this.previewMode !== 'photo') this.stopLive(); Object.assign(this.layout[this.sel], { shot, zoom: 1, ox: 0, oy: 0 }); this.redraw(); },
+    setZoom(z) { if (this.previewMode !== 'photo') this.stopLive(); this.layout[this.sel].zoom = Math.max(1, Math.min(3, z)); this.redraw(); },
     nudge(dx, dy) { const l = this.layout[this.sel]; l.ox += dx * 25; l.oy += dy * 25; this.redraw(); },
     resetSlot() { Object.assign(this.layout[this.sel], { zoom: 1, ox: 0, oy: 0 }); this.redraw(); },
 
@@ -514,6 +510,7 @@ function booth() {
       return { x: (e.clientX - r.left) * 1200 / r.width, y: (e.clientY - r.top) * 1800 / r.height };
     },
     dragStart(e) {
+      if (this.previewMode !== 'photo') { this.stopLive(); this.compose(); }
       const p = this.canvasPoint(e);
       const hit = this.frame.slots.findIndex(s => p.x >= s.x && p.x <= s.x + s.w && p.y >= s.y && p.y <= s.y + s.h);
       if (hit >= 0 && hit !== this.sel) { this.sel = hit; this.redraw(); }
@@ -548,15 +545,17 @@ function booth() {
     },
 
     // Preview Live di layar Atur Foto: tahan tombol untuk memutar gerakan di dalam frame
-    async playLive() {
-      if (this.livePlaying || this.busy) return;
-      const kit = await this.motionKit(); if (!kit.seq.length) return;
+    async setPreview(m) {
+      this.livePlaying = false; await this.sleep(100);
+      this.previewMode = m;
+      if (m === 'photo' || this.busy) { this.previewMode = 'photo'; this.compose(); return; }
+      const kit = await this.motionKit();
+      if (!kit.seq.length || this.previewMode !== m) { this.previewMode = 'photo'; this.compose(); return; }
       this.livePlaying = true;
-      const x = this.$refs.preview.getContext('2d');
-      for (let i = 0; this.livePlaying; i++) { this.drawMotion(x, 1, kit, kit.seq[i % kit.seq.length]); await this.sleep(85); }
-      this.compose();
+      const x = this.$refs.preview.getContext('2d'), wait = m === 'gif' ? 90 : 85;
+      for (let i = 0; this.livePlaying && this.previewMode === m && this.screen === 'review'; i++) { this.drawMotion(x, 1, kit, kit.seq[i % kit.seq.length]); await this.sleep(wait); }
     },
-    stopLive() { this.livePlaying = false; },
+    stopLive() { this.livePlaying = false; this.previewMode = 'photo'; },
 
     // Live Photo: video frame dengan semua slot bergerak (boomerang diputar 3x)
     async makeLive(kit) {
@@ -632,7 +631,7 @@ function booth() {
 
     reset() {
       this.screen = 'start'; this.visitorName = ''; this.nameError = ''; this.frame = null; this.shots = []; this.state = {}; this.fx = 'normal';
-      this.phase = 'idle'; this.error = ''; this.finalUrl = ''; this.layout = []; this.sel = 0; this.imgCache = {}; this.gifUrl = ''; this.liveUrl = ''; this.view = 'photo'; for (const k in BURSTS) delete BURSTS[k];
+      this.phase = 'idle'; this.error = ''; this.finalUrl = ''; this.layout = []; this.sel = 0; this.imgCache = {}; this.gifUrl = ''; this.liveUrl = ''; this.view = 'photo'; this.previewMode = 'photo'; this.livePlaying = false; for (const k in BURSTS) delete BURSTS[k];
     },
   };
 }

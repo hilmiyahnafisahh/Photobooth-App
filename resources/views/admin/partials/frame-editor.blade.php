@@ -1,23 +1,23 @@
 {{-- Editor frame visual. $frame = null untuk frame baru. --}}
 @php $editing = (bool) $frame; @endphp
-<form id="frameForm" class="panel p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] gap-6 items-start"
+<form id="frameForm" class="panel p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] gap-6 items-start"
       data-action="{{ $editing ? route('admin.frames.update', $frame) : route('admin.frames.store') }}" data-method="{{ $editing ? 'PUT' : 'POST' }}"
       data-image="{{ $editing ? asset($frame->image_path) : '' }}" data-slots='@json($editing ? $frame->slots : [])' data-csrf="{{ csrf_token() }}">
   <div class="order-2 lg:order-1">
-    <div class="flex flex-wrap gap-2 mb-3 text-sm">
-      <button type="button" data-act="mode" class="btn bg-white px-3 py-1.5">Pratinjau hasil</button>
-      <button type="button" data-act="detect" class="btn bg-white px-3 py-1.5">Deteksi slot otomatis</button>
-      <button type="button" data-act="add" class="btn bg-white px-3 py-1.5">Tambah slot</button>
-      <button type="button" data-act="sort" class="btn bg-white px-3 py-1.5">Urutkan atas → bawah</button>
+    <div class="flex flex-wrap justify-center gap-2 mb-3 text-xs">
+      <button type="button" data-act="mode" class="btn bg-white px-3 py-1">Pratinjau hasil</button>
+      <button type="button" data-act="detect" class="btn bg-white px-3 py-1">Deteksi slot otomatis</button>
+      <button type="button" data-act="add" class="btn bg-white px-3 py-1">Tambah slot</button>
+      <button type="button" data-act="sort" class="btn bg-white px-3 py-1">Urutkan atas → bawah</button>
     </div>
-    <div class="relative mx-auto w-full max-w-[420px]">
+    <div class="relative mx-auto w-full" style="max-width:min(420px, calc((100vh - 27rem) * 2 / 3))">
       <canvas id="feCanvas" width="1200" height="1800" class="w-full aspect-[2/3] rounded-xl border-[3px] border-maroon-950 bg-white touch-none cursor-crosshair"></canvas>
       <div id="feEmpty" class="absolute inset-0 grid place-items-center text-center p-6 font-bold opacity-60 pointer-events-none">Pilih file PNG frame di sebelah kanan.<br>Area foto harus transparan.</div>
     </div>
-    <p class="mt-3 text-xs opacity-70 text-center">Seret di area kosong untuk menggambar slot baru · seret kotak untuk memindah · seret pojok kanan-bawah untuk mengubah ukuran. Foto akan berada <b>di bawah</b> desain frame.</p>
+    <p class="mt-2 text-[11px] leading-snug opacity-70 text-center">Seret di area kosong untuk menggambar slot baru · seret kotak untuk memindah · seret pojok kanan-bawah untuk mengubah ukuran. Foto akan berada <b>di bawah</b> desain frame.</p>
   </div>
 
-  <div class="order-1 lg:order-2 space-y-4">
+  <div class="order-1 lg:order-2 space-y-3">
     <h2 class="font-black text-xl">{{ $editing ? 'Edit frame' : 'Tambah frame baru' }}</h2>
     <label class="block font-bold text-sm">Nama frame <span class="text-maroon-700">*</span>
       <input name="name" value="{{ $frame?->name }}" required maxlength="100" placeholder="contoh: Expo Film Strip" class="mt-1 w-full rounded-xl border-[3px] border-maroon-950 px-3 py-2 font-medium"></label>
@@ -30,17 +30,17 @@
     @endunless
     <label class="block font-bold text-sm">File desain frame {!! $editing ? '<span class="font-medium opacity-60">(kosongkan jika tidak diganti)</span>' : '<span class="text-maroon-700">*</span>' !!}
       <input id="feFile" type="file" accept="image/png" class="mt-1 block w-full text-sm font-medium"></label>
-    <div class="text-xs rounded-xl bg-cream border-2 border-maroon-950/30 p-3 space-y-1">
-      <b>Syarat file:</b>
+    <details class="text-xs rounded-xl bg-cream border-2 border-maroon-950/30 p-3 space-y-1">
+      <summary class="cursor-pointer font-bold">Syarat file desain</summary>
       <div>• PNG, potret 2:3 (ideal 1200×1800 px). Ukuran lain otomatis disesuaikan.</div>
       <div>• Lubang foto <b>transparan</b> (dari Canva: Download → PNG → centang <i>Background transparan</i>).</div>
       <div>• Stiker/hiasan di atas lubang tetap tampil menimpa foto.</div>
-    </div>
+    </details>
     <p id="feWarn" class="text-sm font-semibold text-maroon-700 hidden"></p>
 
     <div>
       <div class="font-bold text-sm mb-1">Slot foto (<span id="feCount">0</span>/10) <span class="font-medium opacity-60">— urutan = urutan foto diambil</span></div>
-      <div id="feList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      <div id="feList" class="space-y-2 overflow-y-auto pr-1" style="max-height:calc(100vh - 33rem);min-height:6rem"></div>
     </div>
     <p id="feErr" class="text-sm font-semibold text-maroon-700 hidden"></p>
     <button id="feSave" class="btn bg-maroon-700 text-cream px-8 py-3 w-full">{{ $editing ? 'Simpan Perubahan' : 'Simpan Frame' }}</button>

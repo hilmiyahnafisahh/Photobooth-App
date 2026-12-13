@@ -7,7 +7,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = { theme: { extend: {
-  colors: { maroon: { 950:'#380404', 900:'#610202', 800:'#800000', 700:'#b31116' }, cream:'#f8ede7', blush:'#f0c6c2', rose:'#e48989', lime:'#d4f53c' },
+  colors: { maroon: { 950:'#380404', 900:'#610202', 800:'#800000', 700:'#b31116' }, cream:'#f8ede7', blush:'#f0c6c2', rose:'#e48989', lime:'#d4f53c', mustard:'#d4f53c', sand:'#fde7b0', slate:{DEFAULT:'#4f5d7a', soft:'#dfe5f0'} },
   fontFamily: { sans:['Poppins','sans-serif'], script:['Pacifico','cursive'], mono:['"JetBrains Mono"','monospace'] },
   boxShadow: { pop:'6px 6px 0 0 #380404', popsm:'3px 3px 0 0 #380404' }
 }}}

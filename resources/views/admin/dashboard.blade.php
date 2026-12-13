@@ -1,10 +1,15 @@
 @extends('admin.layout')
 @section('title', 'Dashboard')
 @section('content')
-<div class="panel p-5 lg:p-6 mb-6 lg:mb-8 flex flex-wrap items-center gap-4" style="border-left:12px solid {{ $active?->accent() ?? '#999' }}">
-  <div class="flex-1"><div class="text-sm font-bold opacity-60">Tampil di kiosk sekarang</div>
-    <div class="text-3xl font-black">{{ $active?->name ?? 'Belum ada kegiatan aktif' }}</div></div>
-  <a href="{{ route('admin.events') }}" class="btn bg-lime px-5 py-2">Kelola Kegiatan</a>
+<div class="mb-6 lg:mb-8 flex flex-col sm:flex-row border-[3px] border-maroon-950 rounded-3xl overflow-hidden shadow-pop">
+  <div class="flex-1 bg-maroon-800 text-cream p-5 lg:p-6 relative"><div class="absolute inset-0 dots opacity-20"></div>
+    <div class="relative text-xs font-bold uppercase tracking-widest text-mustard">{{ $active ? 'Kegiatan aktif' : 'Kiosk belum dibuka' }}</div>
+    <div class="relative text-2xl lg:text-3xl font-black mt-1">{{ $active?->name ?? 'Belum ada kegiatan aktif' }}</div>
+    @if ($active)<div class="relative text-sm opacity-80 mt-1">{{ collect([$active->category?->name, $active->date_text, $active->location])->filter()->join(' · ') }}</div>@endif
+  </div>
+  <div class="sm:w-56 bg-cream border-t-[3px] sm:border-t-0 sm:border-l-[3px] border-dashed border-maroon-950 grid place-items-center p-4">
+    <span class="inline-flex items-center gap-2 whitespace-nowrap rounded-full border-[3px] px-5 py-2 font-extrabold select-none cursor-default {{ $active ? 'border-maroon-950 bg-mustard text-maroon-950' : 'border-maroon-950/30 bg-white text-maroon-950/40' }}">{{ $active ? '● Tampil di kiosk' : 'Kiosk off' }}</span>
+  </div>
 </div>
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-6">
   @foreach ($stats as $label => $val)
