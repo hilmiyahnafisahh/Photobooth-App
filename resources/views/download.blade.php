@@ -22,8 +22,8 @@
       <a href="{{ route('download.gif', $session) }}" class="btn w-full mt-6 bg-white text-lg py-4">@include('partials.icon', ['n' => 'download']) Download GIF</a>
     @endif
     @if ($session->photos->count())
-      <button type="button" id="dlAll" class="btn w-full mt-6 bg-lime text-lg py-4"
-              data-urls='@json($session->photos->map(fn ($p) => route('download.raw', [$session, $p]).'?dl=1')->values())'>@include('partials.icon', ['n' => 'download']) Download Semua Foto per Take ({{ $session->photos->count() }})</button>
+      <button type="button" id="dlAll" class="btn w-full mt-6 bg-lime text-base sm:text-lg px-4 py-4 inline-flex items-center justify-center gap-2 whitespace-nowrap"
+              data-urls='@json($session->photos->map(fn ($p) => route('download.raw', [$session, $p]).'?dl=1')->values())'>@include('partials.icon', ['n' => 'download']) Download Semua Take ({{ $session->photos->count() }})</button>
       <p id="dlMsg" class="mt-2 text-xs opacity-70 text-center"></p>
       <details class="mt-4">
         <summary class="font-bold cursor-pointer">Lihat foto per take ({{ $session->photos->count() }})</summary>

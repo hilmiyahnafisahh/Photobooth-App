@@ -298,7 +298,7 @@ class PhotoSessionTest extends TestCase
         }
         $photo = PhotoSession::where('token', $t)->first()->photos()->first();
         $this->get("/p/$t/raw/{$photo->id}")->assertOk();
-        $page->assertSee('Download Semua Foto per Take');
+        $page->assertSee('Download Semua Take');
         $this->assertStringContainsString('attachment', $this->get("/p/$t/raw/{$photo->id}?dl=1")->assertOk()->headers->get('content-disposition'));
         $this->get('/p/'.$this->start().'/raw/'.$photo->id)->assertNotFound(); // foto sesi lain ditolak
         $this->get('/media/../.env')->assertNotFound();
